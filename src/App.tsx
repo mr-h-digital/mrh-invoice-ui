@@ -99,6 +99,11 @@ export default function App() {
                           />
                         }
                       />
+                      {/* Redirect /admin to dashboard when already authenticated */}
+                      <Route
+                        path="/admin"
+                        element={<Navigate to={user.role === 'CLIENT' ? '/client-portal' : '/dashboard'} replace />}
+                      />
 
                       {/* Admin-only routes */}
                       {user.role === 'ADMIN' && (
