@@ -32,7 +32,7 @@ export function AdminQuotesPage() {
         ? await quoteService.getAll(0, 50)
         : await quoteService.getByStatus(statusFilter as QuoteStatus, 0, 50);
       
-      setQuotes(response);
+      setQuotes(response.data);
     } catch (err) {
       console.error('Failed to load quotes:', err);
       toast.error('Failed to load quotes');

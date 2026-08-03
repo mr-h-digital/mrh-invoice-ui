@@ -60,9 +60,9 @@ export function NewServiceRequestPage() {
     }
 
     try {
-      if (!user?.id) throw new Error('User not authenticated');
+      if (!user?.clientId) throw new Error('User not authenticated');
 
-      await serviceRequestService.create(user.id, {
+      await serviceRequestService.create(user.clientId, {
         serviceType,
         title,
         description,

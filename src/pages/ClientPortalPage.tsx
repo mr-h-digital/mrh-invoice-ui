@@ -31,13 +31,13 @@ export function ClientPortalPage() {
   const loadRequests = async () => {
     try {
       setLoading(true);
-      if (!user?.id) {
+      if (!user?.clientId) {
         toast.error('User not authenticated');
         return;
       }
 
-      const response = await serviceRequestService.getByClientId(user.id, 0, 50);
-      setRequests(response);
+      const response = await serviceRequestService.getByClientId(user.clientId, 0, 50);
+      setRequests(response.data);
     } catch (err: any) {
       console.error('Failed to load requests:', err);
       toast.error('Failed to load your requests');

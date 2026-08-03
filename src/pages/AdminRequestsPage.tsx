@@ -33,7 +33,7 @@ export function AdminRequestsPage() {
         ? await serviceRequestService.getAll(0, 50)
         : await serviceRequestService.getByStatus(statusFilter as RequestStatus, 0, 50);
       
-      setRequests(response);
+      setRequests(response.data);
     } catch (err) {
       console.error('Failed to load requests:', err);
     } finally {
