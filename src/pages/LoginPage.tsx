@@ -119,7 +119,7 @@ export function LoginPage() {
               >
                 <div style={{ height: 1, width: 24, background: '#2E333D' }} />
                 <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 3, textTransform: 'uppercase', color: '#5A6478' }}>
-                  Invoice Generator
+                  Client Zone
                 </span>
                 <div style={{ height: 1, width: 24, background: '#2E333D' }} />
               </motion.div>

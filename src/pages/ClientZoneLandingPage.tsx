@@ -2,7 +2,6 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { FileText, MessageSquare, Briefcase, CheckCircle, ArrowRight, LogIn } from 'lucide-react';
 import logoGreen from '../assets/mrhdigital-logo-green.png';
-import splashBg from '../assets/splash-bg.jpg';
 
 const features = [
   {
@@ -51,15 +50,15 @@ export function ClientZoneLandingPage() {
         position: 'relative',
       }}
     >
-      {/* Background photo */}
+      {/* Background photo from Pexels — dark tech workspace */}
       <div
         style={{
           position: 'fixed',
           inset: 0,
-          backgroundImage: `url(${splashBg})`,
+          backgroundImage: `url(https://images.pexels.com/photos/1181271/pexels-photo-1181271.jpeg?auto=compress&cs=tinysrgb&w=1920)`,
           backgroundSize: 'cover',
-          backgroundPosition: 'center 30%',
-          opacity: 0.12,
+          backgroundPosition: 'center',
+          opacity: 0.18,
           mixBlendMode: 'luminosity',
           pointerEvents: 'none',
         }}

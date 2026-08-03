@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Mail, Lock, User, Building2, Phone, MapPin, AlertCircle, CheckCircle } from 'lucide-react';
+import { Mail, Lock, User, Building2, Phone, MapPin, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { authService } from '../services/authService';
 import { toast } from 'sonner';
 import logoGreen from '../assets/mrhdigital-logo-green.png';
+import splashBg from '../assets/splash-bg.jpg';
 
 export function SignUpPage() {
   const navigate = useNavigate();
@@ -89,217 +90,159 @@ export function SignUpPage() {
     }
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { duration: 0.5, staggerChildren: 0.1 } },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 10 },
-    visible: { opacity: 1, y: 0 },
+  const S = {
+    label: { fontFamily: "'DM Sans', sans-serif", fontSize: 12, fontWeight: 600, color: '#8A9BB0', marginBottom: 6, display: 'block', letterSpacing: 0.3 } as React.CSSProperties,
+    input: { width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid #2E333D', borderRadius: 8, padding: '10px 12px 10px 38px', color: '#E8EDF5', fontFamily: "'DM Sans', sans-serif", fontSize: 14, outline: 'none', boxSizing: 'border-box' } as React.CSSProperties,
+    iconWrap: { position: 'relative' } as React.CSSProperties,
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center p-4">
+    <div style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0F1013', overflow: 'auto' }}>
+
+      {/* Background photo */}
+      <div style={{ position: 'fixed', inset: 0, backgroundImage: `url(${splashBg})`, backgroundSize: 'cover', backgroundPosition: 'center 40%', opacity: 0.45, mixBlendMode: 'luminosity', pointerEvents: 'none' }} />
+      <div style={{ position: 'fixed', inset: 0, background: 'linear-gradient(135deg, rgba(15,16,19,0.90) 0%, rgba(15,16,19,0.75) 50%, rgba(15,16,19,0.92) 100%)', pointerEvents: 'none' }} />
+
+      {/* Corner accents */}
+      {([
+        [{ top: 28, left: 28 }, true, 0.10], [{ top: 28, left: 28 }, false, 0.10],
+        [{ top: 28, right: 28 }, true, 0.15], [{ top: 28, right: 28 }, false, 0.15],
+        [{ bottom: 28, left: 28 }, true, 0.20], [{ bottom: 28, left: 28 }, false, 0.20],
+        [{ bottom: 28, right: 28 }, true, 0.25], [{ bottom: 28, right: 28 }, false, 0.25],
+      ] as [React.CSSProperties, boolean, number][]).map(([pos, isH, delay], i) => (
+        <motion.div key={i}
+          initial={{ opacity: 0, [isH ? 'scaleX' : 'scaleY']: 0 }}
+          animate={{ opacity: 1, [isH ? 'scaleX' : 'scaleY']: 1 }}
+          transition={{ delay, duration: 0.45 }}
+          style={{
+            position: 'fixed', ...pos,
+            width: isH ? 40 : 2, height: isH ? 2 : 40,
+            background: '#AADB1E', borderRadius: 2,
+            transformOrigin: (pos as any).left !== undefined ? (isH ? 'left' : ((pos as any).top !== undefined ? 'top' : 'bottom')) : (isH ? 'right' : ((pos as any).top !== undefined ? 'top' : 'bottom')),
+          }}
+        />
+      ))}
+
+      {/* Card */}
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
+        initial={{ opacity: 0, y: 24, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ delay: 0.15, duration: 0.5, ease: [0.34, 1.1, 0.64, 1] }}
+        style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 460, margin: '40px 16px' }}
       >
-        <div className="bg-slate-800/80 backdrop-blur border border-slate-700 rounded-2xl p-8 shadow-2xl">
+        <div style={{ background: 'rgba(22,24,29,0.92)', border: '1px solid #2E333D', borderRadius: 16, padding: '36px 36px 32px', backdropFilter: 'blur(20px)', boxShadow: '0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(170,219,30,0.06)' }}>
+
           {/* Header */}
-          <div className="flex flex-col items-center mb-8">
-            <img
-              src={logoGreen}
-              alt="Mr. H Digital"
-              className="w-16 h-16 mb-4 object-contain"
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 28 }}>
+            <motion.img src={logoGreen} alt="Mr. H Digital"
+              initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.25, duration: 0.5, ease: [0.34, 1.56, 0.64, 1] }}
+              style={{ width: 56, height: 56, objectFit: 'contain', marginBottom: 16 }}
             />
-            <h1 className="text-2xl font-bold text-white mb-1">Create Account</h1>
-            <p className="text-slate-400 text-sm">Join our client zone</p>
+            <h1 style={{ fontFamily: "'Syne', sans-serif", fontWeight: 800, fontSize: 22, color: '#E8EDF5', margin: '0 0 4px', letterSpacing: -0.5 }}>Create Account</h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ height: 1, width: 20, background: '#2E333D' }} />
+              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 3, textTransform: 'uppercase', color: '#5A6478' }}>
+                {step === 'client' ? 'Step 1 of 2 — Company Info' : 'Step 2 of 2 — Set Password'}
+              </span>
+              <div style={{ height: 1, width: 20, background: '#2E333D' }} />
+            </div>
           </div>
 
+          {/* Step indicator */}
+          <div style={{ display: 'flex', gap: 6, marginBottom: 24 }}>
+            {[1, 2].map((n) => (
+              <div key={n} style={{ flex: 1, height: 3, borderRadius: 2, background: (n === 1 || step === 'account') ? '#AADB1E' : '#2E333D', transition: 'background 0.3s' }} />
+            ))}
+          </div>
+
+          {/* Error */}
           {error && (
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-6 p-4 bg-red-900/20 border border-red-700/50 rounded-lg flex items-start gap-3"
+            <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+              style={{ marginBottom: 20, padding: '12px 14px', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 8, display: 'flex', alignItems: 'center', gap: 10 }}
             >
-              <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
-              <span className="text-red-300 text-sm">{error}</span>
+              <AlertCircle size={16} color="#F87171" />
+              <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 13, color: '#F87171' }}>{error}</span>
             </motion.div>
           )}
 
-          <motion.form
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            onSubmit={step === 'client' ? handleClientSubmit : handleSignUp}
-          >
+          <motion.form onSubmit={step === 'client' ? handleClientSubmit : handleSignUp}>
             {step === 'client' ? (
-              <>
-                {/* Step 1: Client Info */}
-                <motion.div variants={itemVariants} className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-slate-300 mb-2">
-                      Company Name *
-                    </label>
-                    <div className="relative">
-                      <Building2 className="absolute left-3 top-3 w-5 h-5 text-slate-500" />
-                      <input
-                        type="text"
-                        value={companyName}
-                        onChange={(e) => setCompanyName(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-lime-500 transition"
-                        placeholder="Your company name"
-                        required
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {[
+                  { label: 'Company Name *', value: companyName, onChange: setCompanyName, icon: Building2, placeholder: 'Your company name', type: 'text', required: true },
+                  { label: 'Contact Name *', value: contactName, onChange: setContactName, icon: User, placeholder: 'Your full name', type: 'text', required: true },
+                  { label: 'Email Address *', value: email, onChange: setEmail, icon: Mail, placeholder: 'your@company.com', type: 'email', required: true },
+                  { label: 'Phone Number', value: phone, onChange: setPhone, icon: Phone, placeholder: '+27 (0) 123 456 7890', type: 'tel', required: false },
+                ].map(({ label, value, onChange, icon: Icon, placeholder, type, required }) => (
+                  <div key={label}>
+                    <label style={S.label}>{label}</label>
+                    <div style={S.iconWrap}>
+                      <Icon size={15} color="#5A6478" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+                      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} required={required}
+                        style={S.input}
+                        onFocus={(e) => { e.target.style.borderColor = 'rgba(170,219,30,0.5)'; }}
+                        onBlur={(e) => { e.target.style.borderColor = '#2E333D'; }}
                       />
                     </div>
                   </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-slate-300 mb-2">
-                      Contact Name *
-                    </label>
-                    <div className="relative">
-                      <User className="absolute left-3 top-3 w-5 h-5 text-slate-500" />
-                      <input
-                        type="text"
-                        value={contactName}
-                        onChange={(e) => setContactName(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-lime-500 transition"
-                        placeholder="Your full name"
-                        required
-                      />
-                    </div>
+                ))}
+                <div>
+                  <label style={S.label}>Address</label>
+                  <div style={S.iconWrap}>
+                    <MapPin size={15} color="#5A6478" style={{ position: 'absolute', left: 12, top: 12, pointerEvents: 'none' }} />
+                    <textarea value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Company address" rows={2}
+                      style={{ ...S.input, resize: 'none', padding: '10px 12px 10px 38px' }}
+                      onFocus={(e) => { e.target.style.borderColor = 'rgba(170,219,30,0.5)'; }}
+                      onBlur={(e) => { e.target.style.borderColor = '#2E333D'; }}
+                    />
                   </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-slate-300 mb-2">
-                      Email Address *
-                    </label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-3 w-5 h-5 text-slate-500" />
-                      <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-lime-500 transition"
-                        placeholder="your@company.com"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-slate-300 mb-2">
-                      Phone Number
-                    </label>
-                    <div className="relative">
-                      <Phone className="absolute left-3 top-3 w-5 h-5 text-slate-500" />
-                      <input
-                        type="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-lime-500 transition"
-                        placeholder="+27 (0) 123 456 7890"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-slate-300 mb-2">
-                      Address
-                    </label>
-                    <div className="relative">
-                      <MapPin className="absolute left-3 top-3 w-5 h-5 text-slate-500" />
-                      <textarea
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-lime-500 transition resize-none"
-                        placeholder="Company address"
-                        rows={2}
-                      />
-                    </div>
-                  </div>
-                </motion.div>
-
-                <button
-                  type="submit"
-                  className="w-full mt-6 bg-lime-500 hover:bg-lime-600 text-slate-950 font-semibold py-2 rounded-lg transition"
-                >
-                  Next: Set Password
-                </button>
-              </>
-            ) : (
-              <>
-                {/* Step 2: Account Setup */}
-                <motion.div variants={itemVariants} className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-slate-300 mb-2">
-                      Password *
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 w-5 h-5 text-slate-500" />
-                      <input
-                        type="password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-lime-500 transition"
-                        placeholder="Choose a strong password"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-slate-300 mb-2">
-                      Confirm Password *
-                    </label>
-                    <div className="relative">
-                      <Lock className="absolute left-3 top-3 w-5 h-5 text-slate-500" />
-                      <input
-                        type="password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-lime-500 transition"
-                        placeholder="Confirm your password"
-                        required
-                      />
-                    </div>
-                  </div>
-                </motion.div>
-
-                <div className="mt-6 space-y-3">
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-lime-500 hover:bg-lime-600 disabled:opacity-50 text-slate-950 font-semibold py-2 rounded-lg transition"
-                  >
-                    {loading ? 'Creating account...' : 'Create Account'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStep('client')}
-                    className="w-full bg-slate-700 hover:bg-slate-600 text-slate-300 font-semibold py-2 rounded-lg transition"
-                  >
-                    Back
-                  </button>
                 </div>
-              </>
+                <motion.button type="submit" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                  style={{ marginTop: 8, width: '100%', background: '#AADB1E', border: 'none', borderRadius: 9, padding: '12px', fontFamily: "'DM Sans', sans-serif", fontWeight: 700, fontSize: 14, color: '#0F1013', cursor: 'pointer' }}
+                >
+                  Continue →
+                </motion.button>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {[
+                  { label: 'Password *', value: password, onChange: setPassword, placeholder: 'Min. 8 characters' },
+                  { label: 'Confirm Password *', value: confirmPassword, onChange: setConfirmPassword, placeholder: 'Repeat your password' },
+                ].map(({ label, value, onChange, placeholder }) => (
+                  <div key={label}>
+                    <label style={S.label}>{label}</label>
+                    <div style={S.iconWrap}>
+                      <Lock size={15} color="#5A6478" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+                      <input type="password" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} required
+                        style={S.input}
+                        onFocus={(e) => { e.target.style.borderColor = 'rgba(170,219,30,0.5)'; }}
+                        onBlur={(e) => { e.target.style.borderColor = '#2E333D'; }}
+                      />
+                    </div>
+                  </div>
+                ))}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
+                  <motion.button type="submit" disabled={loading} whileHover={{ scale: loading ? 1 : 1.02 }} whileTap={{ scale: loading ? 1 : 0.98 }}
+                    style={{ width: '100%', background: '#AADB1E', border: 'none', borderRadius: 9, padding: '12px', fontFamily: "'DM Sans', sans-serif", fontWeight: 700, fontSize: 14, color: '#0F1013', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}
+                  >
+                    {loading ? 'Creating account…' : 'Create Account'}
+                  </motion.button>
+                  <motion.button type="button" onClick={() => setStep('client')} whileHover={{ scale: 1.01 }}
+                    style={{ width: '100%', background: 'rgba(255,255,255,0.04)', border: '1px solid #2E333D', borderRadius: 9, padding: '11px', fontFamily: "'DM Sans', sans-serif", fontWeight: 500, fontSize: 14, color: '#8A9BB0', cursor: 'pointer' }}
+                  >
+                    ← Back
+                  </motion.button>
+                </div>
+              </div>
             )}
           </motion.form>
 
-          <div className="mt-6 pt-6 border-t border-slate-700 text-center">
-            <p className="text-slate-400 text-sm">
-              Already have an account?{' '}
-              <button
-                onClick={() => navigate('/')}
-                className="text-lime-400 hover:text-lime-300 font-semibold transition"
-              >
-                Login here
-              </button>
-            </p>
+          <div style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid #1E2128', textAlign: 'center', fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: '#5A6478' }}>
+            Already have an account?{' '}
+            <a href="/#/login" style={{ color: '#AADB1E', textDecoration: 'none', fontWeight: 600 }}>Sign in</a>
+            <span style={{ margin: '0 8px', opacity: 0.3 }}>·</span>
+            <a href="/#/" style={{ color: '#5A6478', textDecoration: 'none' }}>← Back</a>
           </div>
         </div>
       </motion.div>

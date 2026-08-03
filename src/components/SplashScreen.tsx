@@ -51,9 +51,9 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
 
   const steps = [
     { at: 300,  pct: 18,  text: 'Loading workspace…' },
-    { at: 700,  pct: 36,  text: 'Hydrating invoice store…' },
+    { at: 700,  pct: 36,  text: 'Connecting to API…' },
     { at: 1100, pct: 54,  text: 'Syncing client data…' },
-    { at: 1500, pct: 72,  text: 'Preparing dashboard…' },
+    { at: 1500, pct: 72,  text: 'Loading your projects…' },
     { at: 1900, pct: 90,  text: 'Almost ready…' },
     { at: 2200, pct: 100, text: 'Ready.' },
   ];
@@ -79,14 +79,14 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
   ];
 
   const codeLines = [
-    { text: 'import { invoiceStore } from "./store"', delay: 0.2,  color: '#5A6478' },
-    { text: '→ hydrating localStorage…',              delay: 0.5,  color: '#3d5266' },
-    { text: 'const clients = await getClients()',     delay: 0.8,  color: '#5A6478' },
-    { text: '✓ 3 clients loaded',                     delay: 1.1,  color: '#AADB1E' },
-    { text: 'const invoices = await getInvoices()',   delay: 1.4,  color: '#5A6478' },
-    { text: '✓ 1 invoice loaded',                     delay: 1.7,  color: '#AADB1E' },
-    { text: '→ mounting React tree…',                 delay: 2.0,  color: '#3d5266' },
-    { text: '✓ dashboard ready',                      delay: 2.3,  color: '#AADB1E' },
+    { text: 'import { authStore } from "./store"',     delay: 0.2,  color: '#5A6478' },
+    { text: '→ verifying session token…',               delay: 0.5,  color: '#3d5266' },
+    { text: 'const user = await auth.me()',              delay: 0.8,  color: '#5A6478' },
+    { text: '✓ session valid',                           delay: 1.1,  color: '#AADB1E' },
+    { text: 'const requests = await getRequests()',      delay: 1.4,  color: '#5A6478' },
+    { text: '✓ portal ready',                            delay: 1.7,  color: '#AADB1E' },
+    { text: '→ mounting React tree…',                   delay: 2.0,  color: '#3d5266' },
+    { text: '✓ client zone loaded',                      delay: 2.3,  color: '#AADB1E' },
   ];
 
   // Corner bracket helper — inset shrinks on mobile
@@ -230,7 +230,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
                 fontSize: 'clamp(9px, 2.5vw, 11px)',
                 letterSpacing: 3, textTransform: 'uppercase', color: '#5A6478',
               }}>
-                Invoice Generator
+                Client Zone
               </span>
               <div style={{ height: 1, width: 24, background: '#2E333D' }} />
             </motion.div>
