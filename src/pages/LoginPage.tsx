@@ -7,7 +7,7 @@ import { authService } from '../services/authService';
 import logoGreen from '../assets/mrhdigital-logo-green.png';
 import splashBg from '../assets/splash-bg.jpg';
 
-export function LoginPage() {
+export function LoginPage({ isAdmin = false }: { isAdmin?: boolean }) {
   const setUser = useAuthStore((s) => s.setUser);
   const navigate = useNavigate();
 
@@ -121,7 +121,7 @@ export function LoginPage() {
               >
                 <div style={{ height: 1, width: 24, background: '#2E333D' }} />
                 <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 3, textTransform: 'uppercase', color: '#5A6478' }}>
-                  Client Zone
+                  {isAdmin ? 'Operations Hub' : 'Client Zone'}
                 </span>
                 <div style={{ height: 1, width: 24, background: '#2E333D' }} />
               </motion.div>
@@ -254,32 +254,34 @@ export function LoginPage() {
               Custom websites &amp; digital products for local businesses
             </motion.p>
 
-            {/* Signup Link */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.75, duration: 0.4 }}
-              style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: '#5A6478', textAlign: 'center', margin: '16px 0 0' }}
-            >
-              New to our platform?{' '}
-              <span
-                onClick={() => navigate('/signup')}
-                style={{ color: '#AADB1E', textDecoration: 'none', fontWeight: 600, cursor: 'pointer', transition: 'color 0.2s' }}
-                onMouseEnter={(e) => { e.currentTarget.style.color = '#C9FF00'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = '#AADB1E'; }}
+            {/* Signup / back links — hidden on admin login */}
+            {!isAdmin && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.75, duration: 0.4 }}
+                style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: '#5A6478', textAlign: 'center', margin: '16px 0 0' }}
               >
-                Create an account
-              </span>
-              <span style={{ margin: '0 8px', opacity: 0.3 }}>·</span>
-              <span
-                onClick={() => navigate('/')}
-                style={{ color: '#5A6478', textDecoration: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
-                onMouseEnter={(e) => { e.currentTarget.style.color = '#AADB1E'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = '#5A6478'; }}
-              >
-                ← Back
-              </span>
-            </motion.div>
+                New to our platform?{' '}
+                <span
+                  onClick={() => navigate('/signup')}
+                  style={{ color: '#AADB1E', textDecoration: 'none', fontWeight: 600, cursor: 'pointer', transition: 'color 0.2s' }}
+                  onMouseEnter={(e) => { e.currentTarget.style.color = '#C9FF00'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.color = '#AADB1E'; }}
+                >
+                  Create an account
+                </span>
+                <span style={{ margin: '0 8px', opacity: 0.3 }}>·</span>
+                <span
+                  onClick={() => navigate('/')}
+                  style={{ color: '#5A6478', textDecoration: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
+                  onMouseEnter={(e) => { e.currentTarget.style.color = '#AADB1E'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.color = '#5A6478'; }}
+                >
+                  ← Back
+                </span>
+              </motion.div>
+            )}
           </div>
         </motion.div>
       </motion.div>

@@ -71,6 +71,7 @@ export default function App() {
                 <Routes>
                   <Route path="/" element={<ClientZoneLandingPage />} />
                   <Route path="/login" element={<LoginPage />} />
+                  <Route path="/admin" element={<LoginPage isAdmin />} />
                   <Route path="/signup" element={<SignUpPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
