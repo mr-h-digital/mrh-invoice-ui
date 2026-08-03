@@ -145,7 +145,7 @@ export function LoginPage() {
                   type="email"
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setError(''); }}
-                  placeholder="admin@mrhdigital.co.za"
+                  placeholder="your@email.com"
                   autoComplete="username"
                   required
                   style={{
