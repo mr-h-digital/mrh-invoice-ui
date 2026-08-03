@@ -86,24 +86,40 @@ export default function App() {
                 <AppShell>
                   <AnimatePresence mode="wait">
                     <Routes>
-                      <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                      {/* Admin/Operator Routes */}
-                      <Route path="/dashboard" element={<AnimatedPage><DashboardPage /></AnimatedPage>} />
-                      <Route path="/invoices" element={<AnimatedPage><InvoicesPage /></AnimatedPage>} />
-                      <Route path="/invoices/new" element={<AnimatedPage><NewInvoicePage /></AnimatedPage>} />
-                      <Route path="/invoices/:id" element={<AnimatedPage><InvoiceDetailPage /></AnimatedPage>} />
-                      <Route path="/invoices/:id/edit" element={<AnimatedPage><EditInvoicePage /></AnimatedPage>} />
-                      <Route path="/clients" element={<AnimatedPage><ClientsPage /></AnimatedPage>} />
-                      
-                      {/* Operations Hub Routes */}
-                      <Route path="/admin/requests" element={<AnimatedPage><AdminRequestsPage /></AnimatedPage>} />
-                      <Route path="/admin/quotes" element={<AnimatedPage><AdminQuotesPage /></AnimatedPage>} />
-                      <Route path="/admin/jobs" element={<AnimatedPage><AdminJobsPage /></AnimatedPage>} />
-                      
-                      {/* Client Portal Routes */}
-                      <Route path="/client-portal" element={<AnimatedPage><ClientPortalPage /></AnimatedPage>} />
-                      <Route path="/new-request" element={<AnimatedPage><NewServiceRequestPage /></AnimatedPage>} />
-                      
+                      {/* Default redirect based on role */}
+                      <Route
+                        path="/"
+                        element={
+                          <Navigate
+                            to={user.role === 'CLIENT' ? '/client-portal' : '/dashboard'}
+                            replace
+                          />
+                        }
+                      />
+
+                      {/* Admin-only routes */}
+                      {user.role === 'ADMIN' && (
+                        <>
+                          <Route path="/dashboard" element={<AnimatedPage><DashboardPage /></AnimatedPage>} />
+                          <Route path="/invoices" element={<AnimatedPage><InvoicesPage /></AnimatedPage>} />
+                          <Route path="/invoices/new" element={<AnimatedPage><NewInvoicePage /></AnimatedPage>} />
+                          <Route path="/invoices/:id" element={<AnimatedPage><InvoiceDetailPage /></AnimatedPage>} />
+                          <Route path="/invoices/:id/edit" element={<AnimatedPage><EditInvoicePage /></AnimatedPage>} />
+                          <Route path="/clients" element={<AnimatedPage><ClientsPage /></AnimatedPage>} />
+                          <Route path="/admin/requests" element={<AnimatedPage><AdminRequestsPage /></AnimatedPage>} />
+                          <Route path="/admin/quotes" element={<AnimatedPage><AdminQuotesPage /></AnimatedPage>} />
+                          <Route path="/admin/jobs" element={<AnimatedPage><AdminJobsPage /></AnimatedPage>} />
+                        </>
+                      )}
+
+                      {/* Client-only routes */}
+                      {user.role === 'CLIENT' && (
+                        <>
+                          <Route path="/client-portal" element={<AnimatedPage><ClientPortalPage /></AnimatedPage>} />
+                          <Route path="/new-request" element={<AnimatedPage><NewServiceRequestPage /></AnimatedPage>} />
+                        </>
+                      )}
+
                       <Route path="*" element={<NotFoundPage />} />
                     </Routes>
                   </AnimatePresence>

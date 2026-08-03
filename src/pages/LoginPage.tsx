@@ -2,11 +2,12 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, EyeOff, LogIn, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
+import { authService } from '../services/authService';
 import logoGreen from '../assets/mrhdigital-logo-green.png';
 import splashBg from '../assets/splash-bg.jpg';
 
 export function LoginPage() {
-  const login = useAuthStore((s) => s.login);
+  const setUser = useAuthStore((s) => s.setUser);
 
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
@@ -23,16 +24,20 @@ export function LoginPage() {
     setError('');
     setLoading(true);
 
-    // Simulate a brief async check (drop this when swapping to a real API)
-    await new Promise((r) => setTimeout(r, 600));
-
-    const ok = login(email, password);
-    setLoading(false);
-
-    if (!ok) {
+    try {
+      const response = await authService.login({ email: email.trim(), password });
+      setUser({
+        email: response.email,
+        role: response.role,
+        clientId: response.clientId,
+        token: response.token,
+      });
+    } catch {
       setError('Invalid email or password.');
       setShake(true);
       setTimeout(() => setShake(false), 500);
+    } finally {
+      setLoading(false);
     }
   }
 

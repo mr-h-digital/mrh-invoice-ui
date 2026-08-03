@@ -3,13 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mail, Lock, User, Building2, Phone, MapPin, AlertCircle, CheckCircle } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
-import { clientService } from '../services/clientService';
+import { authService } from '../services/authService';
 import { toast } from 'sonner';
 import logoGreen from '../assets/mrhdigital-logo-green.png';
 
 export function SignUpPage() {
   const navigate = useNavigate();
-  const login = useAuthStore((s) => s.login);
+  const setUser = useAuthStore((s) => s.setUser);
   
   const [step, setStep] = useState<'client' | 'account'>('client');
   const [loading, setLoading] = useState(false);
@@ -55,29 +55,35 @@ export function SignUpPage() {
       return;
     }
 
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters');
+      setLoading(false);
+      return;
+    }
+
     try {
-      // Create client
-      const clientResponse = await clientService.create({
+      const response = await authService.register({
         companyName,
         contactName,
         email,
         phone,
         address,
+        password,
       });
 
-      // Auto-login
-      const success = login(email, password);
-      
-      if (success) {
-        toast.success('Welcome! Account created successfully.');
-        navigate('/dashboard');
-      } else {
-        toast.error('Account created but login failed. Please login manually.');
-        navigate('/');
-      }
+      setUser({
+        email: response.email,
+        role: response.role,
+        clientId: response.clientId,
+        token: response.token,
+      });
+
+      toast.success('Welcome! Account created successfully.');
+      navigate('/client-portal');
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to create account');
-      toast.error('Failed to create account');
+      const msg = err.response?.data?.message || err.response?.data || 'Failed to create account';
+      setError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }

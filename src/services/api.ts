@@ -6,6 +6,22 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+// Attach JWT token from localStorage on every request
+api.interceptors.request.use((config) => {
+  try {
+    const raw = localStorage.getItem('mrh_auth');
+    if (raw) {
+      const auth = JSON.parse(raw);
+      if (auth?.token) {
+        config.headers.Authorization = `Bearer ${auth.token}`;
+      }
+    }
+  } catch {
+    // ignore parse errors
+  }
+  return config;
+});
+
 // Unwrap the backend's ApiResponse<T> envelope so callers receive T directly
 api.interceptors.response.use(
   (response) => {

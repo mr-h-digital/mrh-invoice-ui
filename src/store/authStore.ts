@@ -1,24 +1,19 @@
 import { create } from 'zustand';
 
-interface AuthUser {
+export interface AuthUser {
   email: string;
-  role: 'admin';
+  role: 'ADMIN' | 'CLIENT';
+  clientId: string | null;
+  token: string;
 }
 
 interface AuthStore {
   user: AuthUser | null;
-  login: (email: string, password: string) => boolean;
+  setUser: (user: AuthUser) => void;
   logout: () => void;
 }
 
 const STORAGE_KEY = 'mrh_auth';
-
-// Single admin credential — swap this file for API calls when a backend is ready
-const ADMIN = {
-  email: 'admin@mrhdigital.co.za',
-  password: 'password',
-  role: 'admin' as const,
-};
 
 function loadUser(): AuthUser | null {
   try {
@@ -32,17 +27,9 @@ function loadUser(): AuthUser | null {
 export const useAuthStore = create<AuthStore>(() => ({
   user: loadUser(),
 
-  login: (email, password) => {
-    if (
-      email.trim().toLowerCase() === ADMIN.email &&
-      password === ADMIN.password
-    ) {
-      const user: AuthUser = { email: ADMIN.email, role: ADMIN.role };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-      useAuthStore.setState({ user });
-      return true;
-    }
-    return false;
+  setUser: (user: AuthUser) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+    useAuthStore.setState({ user });
   },
 
   logout: () => {
