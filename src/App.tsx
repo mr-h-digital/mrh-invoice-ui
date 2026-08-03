@@ -16,8 +16,15 @@ import { ClientsPage } from './pages/ClientsPage';
 import { ClientPortalPage } from './pages/ClientPortalPage';
 import { NewServiceRequestPage } from './pages/NewServiceRequestPage';
 import { AdminRequestsPage } from './pages/AdminRequestsPage';
+import { AdminRequestDetailPage } from './pages/AdminRequestDetailPage';
 import { AdminQuotesPage } from './pages/AdminQuotesPage';
+import { AdminQuoteDetailPage } from './pages/AdminQuoteDetailPage';
+import { AdminNewQuotePage } from './pages/AdminNewQuotePage';
 import { AdminJobsPage } from './pages/AdminJobsPage';
+import { AdminJobDetailPage } from './pages/AdminJobDetailPage';
+import { AdminNewJobPage } from './pages/AdminNewJobPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
+import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { useAuthStore } from './store/authStore';
 
@@ -108,15 +115,22 @@ export default function App() {
                       {/* Admin-only routes */}
                       {user.role === 'ADMIN' && (
                         <>
-                          <Route path="/dashboard" element={<AnimatedPage><DashboardPage /></AnimatedPage>} />
-                          <Route path="/invoices" element={<AnimatedPage><InvoicesPage /></AnimatedPage>} />
-                          <Route path="/invoices/new" element={<AnimatedPage><NewInvoicePage /></AnimatedPage>} />
-                          <Route path="/invoices/:id" element={<AnimatedPage><InvoiceDetailPage /></AnimatedPage>} />
-                          <Route path="/invoices/:id/edit" element={<AnimatedPage><EditInvoicePage /></AnimatedPage>} />
-                          <Route path="/clients" element={<AnimatedPage><ClientsPage /></AnimatedPage>} />
-                          <Route path="/admin/requests" element={<AnimatedPage><AdminRequestsPage /></AnimatedPage>} />
-                          <Route path="/admin/quotes" element={<AnimatedPage><AdminQuotesPage /></AnimatedPage>} />
-                          <Route path="/admin/jobs" element={<AnimatedPage><AdminJobsPage /></AnimatedPage>} />
+                          <Route path="/dashboard"              element={<AnimatedPage><DashboardPage /></AnimatedPage>} />
+                          <Route path="/analytics"              element={<AnimatedPage><AnalyticsPage /></AnimatedPage>} />
+                          <Route path="/settings"               element={<AnimatedPage><ProfileSettingsPage /></AnimatedPage>} />
+                          <Route path="/invoices"               element={<AnimatedPage><InvoicesPage /></AnimatedPage>} />
+                          <Route path="/invoices/new"           element={<AnimatedPage><NewInvoicePage /></AnimatedPage>} />
+                          <Route path="/invoices/:id"           element={<AnimatedPage><InvoiceDetailPage /></AnimatedPage>} />
+                          <Route path="/invoices/:id/edit"      element={<AnimatedPage><EditInvoicePage /></AnimatedPage>} />
+                          <Route path="/clients"                element={<AnimatedPage><ClientsPage /></AnimatedPage>} />
+                          <Route path="/admin/requests"         element={<AnimatedPage><AdminRequestsPage /></AnimatedPage>} />
+                          <Route path="/admin/requests/:id"     element={<AnimatedPage><AdminRequestDetailPage /></AnimatedPage>} />
+                          <Route path="/admin/quotes"           element={<AnimatedPage><AdminQuotesPage /></AnimatedPage>} />
+                          <Route path="/admin/quotes/new"       element={<AnimatedPage><AdminNewQuotePage /></AnimatedPage>} />
+                          <Route path="/admin/quotes/:id"       element={<AnimatedPage><AdminQuoteDetailPage /></AnimatedPage>} />
+                          <Route path="/admin/jobs"             element={<AnimatedPage><AdminJobsPage /></AnimatedPage>} />
+                          <Route path="/admin/jobs/new"         element={<AnimatedPage><AdminNewJobPage /></AnimatedPage>} />
+                          <Route path="/admin/jobs/:id"         element={<AnimatedPage><AdminJobDetailPage /></AnimatedPage>} />
                         </>
                       )}
 

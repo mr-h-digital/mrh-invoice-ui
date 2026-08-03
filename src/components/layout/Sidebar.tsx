@@ -1,15 +1,34 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, FileText, Users, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, FileText, Users, Settings, LogOut, MessageSquare, FileCheck, Briefcase, BarChart2, User } from 'lucide-react';
 import { clsx } from 'clsx';
 import { toast } from 'sonner';
 import logoGreen from '../../assets/mrhdigital-logo-green.png';
 import navBg from '../../assets/nav-bg.jpg';
 import { useAuthStore } from '../../store/authStore';
 
-const navItems = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/invoices', label: 'Invoices', icon: FileText },
-  { to: '/clients', label: 'Clients', icon: Users },
+const adminNavGroups = [
+  {
+    label: 'Overview',
+    items: [
+      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { to: '/analytics', label: 'Analytics',  icon: BarChart2 },
+    ],
+  },
+  {
+    label: 'Operations Hub',
+    items: [
+      { to: '/admin/requests', label: 'Requests', icon: MessageSquare },
+      { to: '/admin/quotes',   label: 'Quotes',   icon: FileCheck },
+      { to: '/admin/jobs',     label: 'Jobs',      icon: Briefcase },
+    ],
+  },
+  {
+    label: 'Billing',
+    items: [
+      { to: '/invoices', label: 'Invoices', icon: FileText },
+      { to: '/clients',  label: 'Clients',  icon: Users },
+    ],
+  },
 ];
 
 interface SidebarProps {
@@ -38,42 +57,48 @@ export function Sidebar({ onNavClick }: SidebarProps) {
             <img src={logoGreen} alt="Mr. H Digital" className="w-9 h-9 object-contain shrink-0" />
             <div>
               <p className="font-display font-bold text-brand-white text-sm leading-tight">Mr. H Digital</p>
-              <p className="text-brand-muted text-xs leading-tight">Invoice Generator</p>
+              <p className="text-brand-muted text-xs leading-tight">Operations Hub</p>
             </div>
           </div>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
-          {navItems.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              onClick={onNavClick}
-              className={({ isActive }) =>
-                clsx(
-                  'flex items-center gap-3 px-3 py-3 rounded-lg text-sm transition-colors',
-                  isActive
-                    ? 'bg-lime text-brand-dark font-medium'
-                    : 'text-brand-text hover:bg-white/5 hover:text-brand-white'
-                )
-              }
-            >
-              <Icon size={18} />
-              {label}
-            </NavLink>
+        <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
+          {adminNavGroups.map(({ label, items }) => (
+            <div key={label}>
+              <p className="px-3 text-[10px] font-semibold uppercase tracking-widest text-brand-muted/60 mb-1">{label}</p>
+              <div className="space-y-0.5">
+                {items.map(({ to, label: itemLabel, icon: Icon }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    onClick={onNavClick}
+                    className={({ isActive }) =>
+                      clsx(
+                        'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors',
+                        isActive
+                          ? 'bg-lime text-brand-dark font-medium'
+                          : 'text-brand-text hover:bg-white/5 hover:text-brand-white'
+                      )
+                    }
+                  >
+                    <Icon size={17} />
+                    {itemLabel}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
 
         {/* Bottom */}
-        <div className="px-3 py-4 border-t border-brand-border/60 space-y-1">
-          <button
-            disabled
-            className="flex items-center gap-3 px-3 py-3 rounded-lg text-sm text-brand-muted w-full cursor-not-allowed opacity-50"
-          >
-            <Settings size={18} />
-            Settings
-          </button>
+        <div className="px-3 py-4 border-t border-brand-border/60 space-y-0.5">
+          <NavLink to="/settings"
+            className={({ isActive }) => clsx('flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors',
+              isActive ? 'bg-lime text-brand-dark font-medium' : 'text-brand-text hover:bg-white/5 hover:text-brand-white'
+            )}>
+            <User size={17} /> Profile
+          </NavLink>
 
           {/* User info + logout — always visible logout on mobile */}
           <div className="mt-2">
