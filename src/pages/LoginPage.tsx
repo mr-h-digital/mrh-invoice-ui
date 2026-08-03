@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, EyeOff, LogIn, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
@@ -8,6 +9,7 @@ import splashBg from '../assets/splash-bg.jpg';
 
 export function LoginPage() {
   const setUser = useAuthStore((s) => s.setUser);
+  const navigate = useNavigate();
 
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
@@ -260,23 +262,23 @@ export function LoginPage() {
               style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: '#5A6478', textAlign: 'center', margin: '16px 0 0' }}
             >
               New to our platform?{' '}
-              <a
-                href="/#/signup"
+              <span
+                onClick={() => navigate('/signup')}
                 style={{ color: '#AADB1E', textDecoration: 'none', fontWeight: 600, cursor: 'pointer', transition: 'color 0.2s' }}
                 onMouseEnter={(e) => { e.currentTarget.style.color = '#C9FF00'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = '#AADB1E'; }}
               >
                 Create an account
-              </a>
+              </span>
               <span style={{ margin: '0 8px', opacity: 0.3 }}>·</span>
-              <a
-                href="/#/"
-                style={{ color: '#5A6478', textDecoration: 'none', transition: 'color 0.2s' }}
+              <span
+                onClick={() => navigate('/')}
+                style={{ color: '#5A6478', textDecoration: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
                 onMouseEnter={(e) => { e.currentTarget.style.color = '#AADB1E'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.color = '#5A6478'; }}
               >
                 ← Back
-              </a>
+              </span>
             </motion.div>
           </div>
         </motion.div>

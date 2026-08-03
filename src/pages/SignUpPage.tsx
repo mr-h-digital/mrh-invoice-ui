@@ -240,9 +240,9 @@ export function SignUpPage() {
 
           <div style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid #1E2128', textAlign: 'center', fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: '#5A6478' }}>
             Already have an account?{' '}
-            <a href="/#/login" style={{ color: '#AADB1E', textDecoration: 'none', fontWeight: 600 }}>Sign in</a>
+            <span onClick={() => navigate('/login')} style={{ color: '#AADB1E', textDecoration: 'none', fontWeight: 600, cursor: 'pointer' }}>Sign in</span>
             <span style={{ margin: '0 8px', opacity: 0.3 }}>·</span>
-            <a href="/#/" style={{ color: '#5A6478', textDecoration: 'none' }}>← Back</a>
+            <span onClick={() => navigate('/')} style={{ color: '#5A6478', cursor: 'pointer' }}>← Back</span>
           </div>
         </div>
       </motion.div>
