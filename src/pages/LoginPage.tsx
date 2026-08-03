@@ -246,6 +246,24 @@ export function LoginPage() {
             >
               Custom websites &amp; digital products for local businesses
             </motion.p>
+
+            {/* Signup Link */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.75, duration: 0.4 }}
+              style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: '#5A6478', textAlign: 'center', margin: '16px 0 0' }}
+            >
+              New to our platform?{' '}
+              <a
+                href="/#/signup"
+                style={{ color: '#AADB1E', textDecoration: 'none', fontWeight: 600, cursor: 'pointer', transition: 'color 0.2s' }}
+                onMouseEnter={(e) => { e.currentTarget.style.color = '#C9FF00'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = '#AADB1E'; }}
+              >
+                Create an account
+              </a>
+            </motion.div>
           </div>
         </motion.div>
       </motion.div>

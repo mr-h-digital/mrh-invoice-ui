@@ -1,0 +1,21 @@
+export type ServiceType = 'WEB_BUILDING' | 'APP_BUILDING' | 'WEB_DESIGN' | 'MOBILE_APP' | 'OTHER';
+export type RequestStatus = 'SUBMITTED' | 'UNDER_REVIEW' | 'QUOTED' | 'APPROVED' | 'REJECTED' | 'COMPLETED' | 'CANCELLED';
+
+export interface ServiceRequest {
+  id: string;
+  requestNumber: string;
+  clientId: string;
+  clientName: string;
+  serviceType: ServiceType;
+  title: string;
+  description: string;
+  status: RequestStatus;
+  adminNotes?: string;
+  clientNotes?: string;
+  estimatedBudget?: number;
+  attachmentUrl?: string;
+  viewCount: number;
+  hasQuote: boolean;
+  createdAt: string;
+  updatedAt: string;
+}

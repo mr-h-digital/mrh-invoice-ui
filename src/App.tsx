@@ -5,12 +5,18 @@ import { Toaster } from 'sonner';
 import { AppShell } from './components/layout/AppShell';
 import { SplashScreen } from './components/SplashScreen';
 import { LoginPage } from './pages/LoginPage';
+import { SignUpPage } from './pages/SignUpPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { NewInvoicePage } from './pages/NewInvoicePage';
 import { EditInvoicePage } from './pages/EditInvoicePage';
 import { InvoiceDetailPage } from './pages/InvoiceDetailPage';
 import { ClientsPage } from './pages/ClientsPage';
+import { ClientPortalPage } from './pages/ClientPortalPage';
+import { NewServiceRequestPage } from './pages/NewServiceRequestPage';
+import { AdminRequestsPage } from './pages/AdminRequestsPage';
+import { AdminQuotesPage } from './pages/AdminQuotesPage';
+import { AdminJobsPage } from './pages/AdminJobsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { useAuthStore } from './store/authStore';
 
@@ -53,15 +59,21 @@ export default function App() {
         {/* Not authenticated → Login */}
         <AnimatePresence mode="wait">
           {!user ? (
-            <motion.div
-              key="login"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <LoginPage />
-            </motion.div>
+            <BrowserRouter>
+              <motion.div
+                key="login"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                <Routes>
+                  <Route path="/" element={<LoginPage />} />
+                  <Route path="/signup" element={<SignUpPage />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </motion.div>
+            </BrowserRouter>
           ) : (
             <motion.div
               key="app"
@@ -75,12 +87,23 @@ export default function App() {
                   <AnimatePresence mode="wait">
                     <Routes>
                       <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                      {/* Admin/Operator Routes */}
                       <Route path="/dashboard" element={<AnimatedPage><DashboardPage /></AnimatedPage>} />
                       <Route path="/invoices" element={<AnimatedPage><InvoicesPage /></AnimatedPage>} />
                       <Route path="/invoices/new" element={<AnimatedPage><NewInvoicePage /></AnimatedPage>} />
                       <Route path="/invoices/:id" element={<AnimatedPage><InvoiceDetailPage /></AnimatedPage>} />
                       <Route path="/invoices/:id/edit" element={<AnimatedPage><EditInvoicePage /></AnimatedPage>} />
                       <Route path="/clients" element={<AnimatedPage><ClientsPage /></AnimatedPage>} />
+                      
+                      {/* Operations Hub Routes */}
+                      <Route path="/admin/requests" element={<AnimatedPage><AdminRequestsPage /></AnimatedPage>} />
+                      <Route path="/admin/quotes" element={<AnimatedPage><AdminQuotesPage /></AnimatedPage>} />
+                      <Route path="/admin/jobs" element={<AnimatedPage><AdminJobsPage /></AnimatedPage>} />
+                      
+                      {/* Client Portal Routes */}
+                      <Route path="/client-portal" element={<AnimatedPage><ClientPortalPage /></AnimatedPage>} />
+                      <Route path="/new-request" element={<AnimatedPage><NewServiceRequestPage /></AnimatedPage>} />
+                      
                       <Route path="*" element={<NotFoundPage />} />
                     </Routes>
                   </AnimatePresence>
