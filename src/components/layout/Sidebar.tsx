@@ -64,31 +64,37 @@ export function Sidebar({ onNavClick }: SidebarProps) {
 
         {/* Nav */}
         <nav className="flex-1 px-3 py-4 space-y-4 overflow-y-auto">
-          {adminNavGroups.map(({ label, items }) => (
-            <div key={label}>
-              <p className="px-3 text-[10px] font-semibold uppercase tracking-widest text-brand-muted/60 mb-1">{label}</p>
-              <div className="space-y-0.5">
-                {items.map(({ to, label: itemLabel, icon: Icon }) => (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    onClick={onNavClick}
-                    className={({ isActive }) =>
-                      clsx(
-                        'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors',
-                        isActive
-                          ? 'bg-lime text-brand-dark font-medium'
-                          : 'text-brand-text hover:bg-white/5 hover:text-brand-white'
-                      )
-                    }
-                  >
-                    <Icon size={17} />
-                    {itemLabel}
-                  </NavLink>
-                ))}
-              </div>
+          {user?.role === 'CLIENT' ? (
+            // Client nav — simple
+            <div className="space-y-0.5">
+              {[
+                { to: '/client-portal', label: 'My Portal',     icon: LayoutDashboard },
+                { to: '/new-request',   label: 'New Request',   icon: MessageSquare },
+              ].map(({ to, label, icon: Icon }) => (
+                <NavLink key={to} to={to} onClick={onNavClick}
+                  className={({ isActive }) => clsx('flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors',
+                    isActive ? 'bg-lime text-brand-dark font-medium' : 'text-brand-text hover:bg-white/5 hover:text-brand-white')}>
+                  <Icon size={17} />{label}
+                </NavLink>
+              ))}
             </div>
-          ))}
+          ) : (
+            // Admin nav — grouped
+            adminNavGroups.map(({ label, items }) => (
+              <div key={label}>
+                <p className="px-3 text-[10px] font-semibold uppercase tracking-widest text-brand-muted/60 mb-1">{label}</p>
+                <div className="space-y-0.5">
+                  {items.map(({ to, label: itemLabel, icon: Icon }) => (
+                    <NavLink key={to} to={to} onClick={onNavClick}
+                      className={({ isActive }) => clsx('flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors',
+                        isActive ? 'bg-lime text-brand-dark font-medium' : 'text-brand-text hover:bg-white/5 hover:text-brand-white')}>
+                      <Icon size={17} />{itemLabel}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
         </nav>
 
         {/* Bottom */}
