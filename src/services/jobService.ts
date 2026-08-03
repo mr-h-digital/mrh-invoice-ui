@@ -1,5 +1,5 @@
 import api from './api';
-import { Job, JobStatus } from '../types/job';
+import type { Job, JobStatus } from '../types/job';
 
 export const jobService = {
   getAll: (page = 0, size = 10) =>

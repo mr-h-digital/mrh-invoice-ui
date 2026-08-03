@@ -1,5 +1,5 @@
 import api from './api';
-import { Quote, QuoteStatus } from '../types/quote';
+import type { Quote, QuoteStatus } from '../types/quote';
 
 export const quoteService = {
   getAll: (page = 0, size = 10) =>

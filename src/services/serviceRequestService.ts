@@ -1,5 +1,5 @@
 import api from './api';
-import { ServiceRequest, ServiceType, RequestStatus } from '../types/request';
+import type { ServiceRequest, ServiceType, RequestStatus } from '../types/request';
 
 export const serviceRequestService = {
   getAll: (page = 0, size = 10) =>
