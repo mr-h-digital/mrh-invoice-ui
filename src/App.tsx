@@ -6,6 +6,7 @@ import { AppShell } from './components/layout/AppShell';
 import { SplashScreen } from './components/SplashScreen';
 import { LoginPage } from './pages/LoginPage';
 import { SignUpPage } from './pages/SignUpPage';
+import { ClientZoneLandingPage } from './pages/ClientZoneLandingPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { NewInvoicePage } from './pages/NewInvoicePage';
@@ -68,7 +69,8 @@ export default function App() {
                 transition={{ duration: 0.3 }}
               >
                 <Routes>
-                  <Route path="/" element={<LoginPage />} />
+                  <Route path="/" element={<ClientZoneLandingPage />} />
+                  <Route path="/login" element={<LoginPage />} />
                   <Route path="/signup" element={<SignUpPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>

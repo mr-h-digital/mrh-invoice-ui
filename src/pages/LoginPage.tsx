@@ -268,6 +268,15 @@ export function LoginPage() {
               >
                 Create an account
               </a>
+              <span style={{ margin: '0 8px', opacity: 0.3 }}>·</span>
+              <a
+                href="/#/"
+                style={{ color: '#5A6478', textDecoration: 'none', transition: 'color 0.2s' }}
+                onMouseEnter={(e) => { e.currentTarget.style.color = '#AADB1E'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = '#5A6478'; }}
+              >
+                ← Back
+              </a>
             </motion.div>
           </div>
         </motion.div>
