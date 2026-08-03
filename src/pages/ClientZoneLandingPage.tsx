@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FileText, MessageSquare, Briefcase, CheckCircle, ArrowRight, LogIn } from 'lucide-react';
+import { FileText, MessageSquare, Briefcase, CheckCircle, ArrowRight, LogIn, Lock } from 'lucide-react';
 import logoGreen from '../assets/mrhdigital-logo-green.png';
 
 const features = [
@@ -347,17 +347,32 @@ export function ClientZoneLandingPage() {
           padding: '20px 32px',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          gap: 6,
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 12,
         }}
       >
-        <span style={{ fontSize: 12, color: '#5A6478' }}>Not a client yet?</span>
-        <a
-          href="https://mrhdigital.co.za/#contact"
-          style={{ fontSize: 12, color: '#AADB1E', textDecoration: 'none', fontWeight: 600 }}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <span style={{ fontSize: 12, color: '#5A6478' }}>Not a client yet?</span>
+          <a
+            href="https://mrhdigital.co.za/#contact"
+            style={{ fontSize: 12, color: '#AADB1E', textDecoration: 'none', fontWeight: 600 }}
+          >
+            Get in touch →
+          </a>
+        </div>
+
+        {/* Subtle admin link — low visibility, only you'll know it's here */}
+        <span
+          onClick={() => navigate('/admin')}
+          title="Operations Hub"
+          style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer', opacity: 0.25, transition: 'opacity 0.2s' }}
+          onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.opacity = '0.7'; }}
+          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = '0.25'; }}
         >
-          Get in touch →
-        </a>
+          <Lock size={11} color="#5A6478" />
+          <span style={{ fontSize: 11, color: '#5A6478', fontFamily: "'Space Mono', monospace", letterSpacing: 1 }}>admin</span>
+        </span>
       </div>
 
       <style>{`
