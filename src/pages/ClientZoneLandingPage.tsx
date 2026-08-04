@@ -115,7 +115,12 @@ export function ClientZoneLandingPage() {
             </div>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <a href="https://mrhdigital.co.za" style={{ fontSize: 12, color: '#5A6478', textDecoration: 'none', transition: 'color 0.2s' }}
+            onMouseEnter={(e) => { (e.target as HTMLElement).style.color = '#AADB1E'; }}
+            onMouseLeave={(e) => { (e.target as HTMLElement).style.color = '#5A6478'; }}>
+            ← mrhdigital.co.za
+          </a>
           <motion.button
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
@@ -361,8 +366,6 @@ export function ClientZoneLandingPage() {
             Get in touch →
           </a>
         </div>
-
-        {/* Subtle admin link — low visibility, only you'll know it's here */}
         <span
           onClick={() => navigate('/admin')}
           title="Operations Hub"
