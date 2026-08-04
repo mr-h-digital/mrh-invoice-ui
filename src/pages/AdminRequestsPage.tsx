@@ -32,8 +32,8 @@ export function AdminRequestsPage() {
       const response = statusFilter === 'ALL'
         ? await serviceRequestService.getAll(0, 50)
         : await serviceRequestService.getByStatus(statusFilter as RequestStatus, 0, 50);
-      
-      setRequests(response.data);
+      const data = response.data;
+      setRequests(Array.isArray(data) ? data : (data?.content ?? []));
     } catch (err) {
       console.error('Failed to load requests:', err);
     } finally {

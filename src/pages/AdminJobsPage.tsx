@@ -32,7 +32,8 @@ export function AdminJobsPage() {
         ? await jobService.getAll(0, 50)
         : await jobService.getByStatus(statusFilter as JobStatus, 0, 50);
       
-      setJobs(response.data);
+      const data = response.data;
+      setJobs(Array.isArray(data) ? data : (data?.content ?? []));
     } catch (err) {
       console.error('Failed to load jobs:', err);
       toast.error('Failed to load jobs');
