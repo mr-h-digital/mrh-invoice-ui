@@ -70,6 +70,7 @@ export function Sidebar({ onNavClick }: SidebarProps) {
               {[
                 { to: '/client-portal', label: 'My Portal',     icon: LayoutDashboard },
                 { to: '/new-request',   label: 'New Request',   icon: MessageSquare },
+                { to: '/profile',       label: 'My Profile',    icon: User },
               ].map(({ to, label, icon: Icon }) => (
                 <NavLink key={to} to={to} onClick={onNavClick}
                   className={({ isActive }) => clsx('flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors',

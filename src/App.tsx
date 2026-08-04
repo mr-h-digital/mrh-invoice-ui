@@ -122,6 +122,7 @@ export default function App() {
                       {/* Client routes — redirect admins away */}
                       <Route path="/client-portal" element={user.role === 'CLIENT' ? <AnimatedPage><ClientPortalPage /></AnimatedPage>       : <Navigate to="/dashboard" replace />} />
                       <Route path="/new-request"   element={user.role === 'CLIENT' ? <AnimatedPage><NewServiceRequestPage /></AnimatedPage> : <Navigate to="/dashboard" replace />} />
+                      <Route path="/profile"       element={<AnimatedPage><ProfileSettingsPage /></AnimatedPage>} />
 
                       <Route path="*" element={<NotFoundPage />} />
                     </Routes>

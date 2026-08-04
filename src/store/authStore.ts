@@ -10,6 +10,7 @@ export interface AuthUser {
 interface AuthStore {
   user: AuthUser | null;
   setUser: (user: AuthUser) => void;
+  updateUserEmail: (email: string) => void;
   logout: () => void;
 }
 
@@ -37,6 +38,15 @@ export const useAuthStore = create<AuthStore>(() => ({
   setUser: (user: AuthUser) => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
     useAuthStore.setState({ user });
+  },
+
+  updateUserEmail: (email: string) => {
+    useAuthStore.setState((state) => {
+      if (!state.user) return state;
+      const updated = { ...state.user, email };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      return { user: updated };
+    });
   },
 
   logout: () => {
