@@ -18,7 +18,14 @@ const STORAGE_KEY = 'mrh_auth';
 function loadUser(): AuthUser | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as AuthUser) : null;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AuthUser;
+    // Discard tokens with unrecognised roles (e.g. old lowercase 'admin')
+    if (parsed.role !== 'ADMIN' && parsed.role !== 'CLIENT') {
+      localStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
   }

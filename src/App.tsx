@@ -66,7 +66,8 @@ export default function App() {
       >
         {/* Not authenticated → Login */}
         <AnimatePresence mode="wait">
-          {!user ? (
+          {/* Treat unrecognised roles as unauthenticated */}
+          {!user || (user.role !== 'ADMIN' && user.role !== 'CLIENT') ? (
             <BrowserRouter>
               <motion.div
                 key="login"
