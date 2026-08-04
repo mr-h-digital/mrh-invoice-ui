@@ -57,7 +57,7 @@ export function Sidebar({ onNavClick }: SidebarProps) {
             <img src={logoGreen} alt="Mr. H Digital" className="w-9 h-9 object-contain shrink-0" />
             <div>
               <p className="font-display font-bold text-brand-white text-sm leading-tight">Mr. H Digital</p>
-              <p className="text-brand-muted text-xs leading-tight">Operations Hub</p>
+              <p className="text-brand-muted text-xs leading-tight">{user?.role === 'CLIENT' ? 'Client Zone' : 'Operations Hub'}</p>
             </div>
           </div>
         </div>
@@ -99,12 +99,14 @@ export function Sidebar({ onNavClick }: SidebarProps) {
 
         {/* Bottom */}
         <div className="px-3 py-4 border-t border-brand-border/60 space-y-0.5">
-          <NavLink to="/settings"
-            className={({ isActive }) => clsx('flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors',
-              isActive ? 'bg-lime text-brand-dark font-medium' : 'text-brand-text hover:bg-white/5 hover:text-brand-white'
-            )}>
-            <User size={17} /> Profile
-          </NavLink>
+          {user?.role === 'ADMIN' && (
+            <NavLink to="/settings"
+              className={({ isActive }) => clsx('flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors',
+                isActive ? 'bg-lime text-brand-dark font-medium' : 'text-brand-text hover:bg-white/5 hover:text-brand-white'
+              )}>
+              <User size={17} /> Profile
+            </NavLink>
+          )}
 
           {/* User info + logout — always visible logout on mobile */}
           <div className="mt-2">
