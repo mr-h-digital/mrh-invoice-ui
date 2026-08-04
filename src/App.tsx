@@ -98,8 +98,11 @@ export default function App() {
                   <AnimatePresence mode="wait">
                     <Routes>
                       {/* Role-based default redirect */}
-                      <Route path="/"      element={<Navigate to={user.role === 'CLIENT' ? '/client-portal' : '/dashboard'} replace />} />
-                      <Route path="/admin" element={<Navigate to={user.role === 'CLIENT' ? '/client-portal' : '/dashboard'} replace />} />
+                      <Route path="/"       element={<Navigate to={user.role === 'CLIENT' ? '/client-portal' : '/dashboard'} replace />} />
+                      <Route path="/admin"  element={<Navigate to={user.role === 'CLIENT' ? '/client-portal' : '/dashboard'} replace />} />
+                      {/* Redirect login/signup URLs after authentication */}
+                      <Route path="/login"  element={<Navigate to={user.role === 'CLIENT' ? '/client-portal' : '/dashboard'} replace />} />
+                      <Route path="/signup" element={<Navigate to={user.role === 'CLIENT' ? '/client-portal' : '/dashboard'} replace />} />
 
                       {/* Admin routes — redirect clients away */}
                       <Route path="/dashboard"          element={user.role === 'ADMIN' ? <AnimatedPage><DashboardPage /></AnimatedPage>          : <Navigate to="/client-portal" replace />} />
