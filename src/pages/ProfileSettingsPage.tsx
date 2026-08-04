@@ -190,9 +190,6 @@ export function ProfileSettingsPage() {
     </div>
   );
 }
-
-export function ProfileSettingsPage() {
-  const user = useAuthStore((s) => s.user);
   const [currentPw, setCurrentPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
