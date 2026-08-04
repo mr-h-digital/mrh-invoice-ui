@@ -62,7 +62,7 @@ export function AdminJobsPage() {
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="bg-slate-800/50 border-b border-slate-700 p-6">
+      <div className="border-b border-slate-700 p-6" style={{ position: "relative", zIndex: 1 }}>
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold text-white mb-1">Jobs</h1>

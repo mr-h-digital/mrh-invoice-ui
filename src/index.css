@@ -55,7 +55,7 @@
     box-sizing: border-box;
   }
   body {
-    background-color: #0F1013;
+    background-color: #0D0F12;
     color: #B8C4D4;
     font-family: 'DM Sans', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -66,6 +66,32 @@
     min-height: 100svh;
   }
 }
+
+/* ── Global glassmorphism upgrade ─────────────────────────────────── */
+/* Applies to all cards inside the authenticated app shell */
+main .bg-slate-800 {
+  background-color: rgba(22, 24, 29, 0.88) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+main .bg-slate-800\/50 {
+  background-color: rgba(22, 24, 29, 0.65) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+main .border-slate-700 {
+  border-color: rgba(170, 219, 30, 0.12) !important;
+}
+/* Page headers get a subtle lime-tinted top gradient */
+main .border-b.border-slate-700 {
+  border-bottom-color: rgba(170, 219, 30, 0.1) !important;
+  background: linear-gradient(180deg, rgba(170, 219, 30, 0.04) 0%, transparent 100%) !important;
+}
+/* Form inputs stay fully opaque */
+main input, main textarea, main select {
+  background-color: rgba(15, 16, 19, 0.9) !important;
+}
+/* ────────────────────────────────────────────────────────────────── */
 
 @layer components {
   .input-field {

@@ -107,7 +107,7 @@ export function AnalyticsPage() {
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
-      <div className="bg-slate-800/50 border-b border-slate-700 p-6">
+      <div className="border-b border-slate-700 p-6" style={{ position: "relative", zIndex: 1 }}>
         <h1 className="text-3xl font-bold text-white mb-1">Analytics</h1>
         <p className="text-slate-400">Business overview and performance metrics</p>
       </div>

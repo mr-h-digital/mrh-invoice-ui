@@ -102,7 +102,7 @@ export function AdminRequestDetailPage() {
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="bg-slate-800/50 border-b border-slate-700 p-6">
+      <div className="border-b border-slate-700 p-6" style={{ position: "relative", zIndex: 1 }}>
         <button onClick={() => navigate('/admin/requests')} className="flex items-center gap-2 text-slate-400 hover:text-white transition mb-4 text-sm">
           <ArrowLeft size={16} /> Back to Requests
         </button>

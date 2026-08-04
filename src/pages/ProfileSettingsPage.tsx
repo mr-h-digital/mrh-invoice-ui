@@ -91,7 +91,7 @@ export function ProfileSettingsPage() {
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
-      <div className="bg-slate-800/50 border-b border-slate-700 p-6">
+      <div className="border-b border-slate-700 p-6" style={{ position: "relative", zIndex: 1 }}>
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h1 className="text-2xl font-bold text-white mb-1">Profile &amp; Settings</h1>

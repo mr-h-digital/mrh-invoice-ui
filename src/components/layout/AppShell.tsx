@@ -89,7 +89,10 @@ export function AppShell({ children }: AppShellProps) {
         )}
       </AnimatePresence>
 
-      <main ref={mainRef} className="flex-1 min-w-0 flex flex-col print:overflow-visible">
+      <main ref={mainRef} className="flex-1 min-w-0 flex flex-col print:overflow-visible" style={{ background: '#0D0F12', position: 'relative' }}>
+        {/* Subtle Pexels tech background for all authenticated pages */}
+        <div style={{ position: 'fixed', inset: 0, zIndex: 0, backgroundImage: 'url(https://images.pexels.com/photos/1181271/pexels-photo-1181271.jpeg?auto=compress&cs=tinysrgb&w=1920)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.05, mixBlendMode: 'luminosity', pointerEvents: 'none' }} />
+        <div style={{ position: 'fixed', inset: 0, zIndex: 0, backgroundImage: 'linear-gradient(rgba(170,219,30,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(170,219,30,.025) 1px,transparent 1px)', backgroundSize: '60px 60px', pointerEvents: 'none' }} />
         {/* Mobile top bar with hamburger */}
         <div
           className="relative flex items-center justify-between px-4 py-3 border-b border-brand-border/60 lg:hidden print:hidden sticky top-0 z-30"
