@@ -15,6 +15,7 @@ interface InvoiceCardProps {
 export function InvoiceCard({ invoice, onDuplicate, onDelete }: InvoiceCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const actionButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -22,9 +23,19 @@ export function InvoiceCard({ invoice, onDuplicate, onDelete }: InvoiceCardProps
         setMenuOpen(false);
       }
     }
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === 'Escape' && menuOpen) {
+        setMenuOpen(false);
+        actionButtonRef.current?.focus();
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [menuOpen]);
 
   return (
     <div className="bg-brand-card border border-brand-border rounded-xl p-4 sm:p-5 hover:border-brand-muted transition-colors">
@@ -51,15 +62,18 @@ export function InvoiceCard({ invoice, onDuplicate, onDelete }: InvoiceCardProps
 
           <div className="relative" ref={menuRef}>
             <button
+              ref={actionButtonRef}
               onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Invoice actions"
+              aria-label={`Actions for invoice ${invoice.invoiceNumber}`}
+              aria-expanded={menuOpen}
+              aria-controls={`invoice-actions-${invoice.id}`}
               className="p-2.5 rounded-lg text-brand-muted hover:text-brand-text hover:bg-brand-card2 transition-colors"
             >
               <MoreVertical size={16} />
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 top-full mt-1 w-44 bg-brand-card2 border border-brand-border rounded-xl shadow-2xl z-20 py-1 overflow-hidden">
+              <div id={`invoice-actions-${invoice.id}`} role="group" aria-label={`Actions for invoice ${invoice.invoiceNumber}`} className="absolute right-0 top-full mt-1 w-44 bg-brand-card2 border border-brand-border rounded-xl shadow-2xl z-20 py-1 overflow-hidden">
                 <Link to={`/invoices/${invoice.id}`} className="flex items-center gap-2 px-4 py-3 text-sm text-brand-text hover:bg-brand-border transition-colors" onClick={() => setMenuOpen(false)}>
                   <Eye size={14} /> View
                 </Link>

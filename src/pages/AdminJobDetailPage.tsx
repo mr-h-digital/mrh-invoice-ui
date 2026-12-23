@@ -17,39 +17,49 @@ export function AdminJobDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [job, setJob] = useState<Job | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [jobData, setJobData] = useState<Job | null>(null);
+  const [loadedJobId, setLoadedJobId] = useState<string | null>(null);
+  const [failedJobId, setFailedJobId] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [updatingProgress, setUpdatingProgress] = useState(false);
   const [savingNotes, setSavingNotes] = useState(false);
+  const [markingReady, setMarkingReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [adminNotes, setAdminNotes] = useState('');
 
   useEffect(() => {
-    if (id) load(id);
-  }, [id]);
+    if (!id) return;
+    let active = true;
+    jobService.getById(id)
+      .then((res) => {
+        if (active) {
+          const loadedJob = res.data;
+          setJobData(loadedJob);
+          setLoadedJobId(id);
+          setFailedJobId(null);
+          setProgress(loadedJob.percentageComplete);
+          setAdminNotes(loadedJob.adminNotes ?? '');
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setFailedJobId(id);
+          toast.error('Failed to load job');
+        }
+      });
+    return () => { active = false; };
+  }, [id, retryCount]);
 
-  async function load(jobId: string) {
-    try {
-      setLoading(true);
-      const res = await jobService.getById(jobId);
-      const j: Job = res.data;
-      setJob(j);
-      setProgress(j.percentageComplete);
-      setAdminNotes(j.adminNotes ?? '');
-    } catch {
-      toast.error('Failed to load job');
-    } finally {
-      setLoading(false);
-    }
-  }
+  const job = loadedJobId === id ? jobData : null;
+  const loading = Boolean(id) && !job && failedJobId !== id;
 
   async function handleStatusChange(status: JobStatus) {
     if (!id) return;
     setUpdatingStatus(true);
     try {
       await jobService.updateStatus(id, status);
-      setJob((j) => j ? { ...j, status } : j);
+      setJobData((j) => j ? { ...j, status } : j);
       toast.success(`Status updated to ${STATUS_CONFIG[status].label}`);
     } catch {
       toast.error('Failed to update status');
@@ -63,7 +73,7 @@ export function AdminJobDetailPage() {
     setUpdatingProgress(true);
     try {
       await jobService.updateProgress(id, progress);
-      setJob((j) => j ? { ...j, percentageComplete: progress } : j);
+      setJobData((j) => j ? { ...j, percentageComplete: progress } : j);
       toast.success('Progress updated');
     } catch {
       toast.error('Failed to update progress');
@@ -76,7 +86,8 @@ export function AdminJobDetailPage() {
     if (!id || !job) return;
     setSavingNotes(true);
     try {
-      await jobService.update(id, { adminNotes });
+      await jobService.updateAdminNotes(id, adminNotes);
+      setJobData((current) => current ? { ...current, adminNotes } : current);
       toast.success('Notes saved');
     } catch {
       toast.error('Failed to save notes');
@@ -87,16 +98,29 @@ export function AdminJobDetailPage() {
 
   async function handleMarkReady() {
     if (!id) return;
+    setMarkingReady(true);
     try {
       await jobService.markReadyForInvoicing(id);
-      setJob((j) => j ? { ...j, readyForInvoicing: true } : j);
+      setJobData((j) => j ? { ...j, readyForInvoicing: true } : j);
       toast.success('Marked as ready for invoicing');
     } catch {
       toast.error('Failed to update');
+    } finally {
+      setMarkingReady(false);
     }
   }
 
   if (loading) return <div className="flex-1 flex items-center justify-center"><p className="text-brand-muted animate-pulse">Loading…</p></div>;
+  if (!job && failedJobId === id) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center gap-3">
+        <p className="text-red-300" role="alert">Job could not be loaded.</p>
+        <button type="button" onClick={() => { setFailedJobId(null); setRetryCount((count) => count + 1); }} className="rounded-lg bg-slate-700 px-4 py-2 text-white hover:bg-slate-600">
+          Retry
+        </button>
+      </div>
+    );
+  }
   if (!job) return <div className="flex-1 flex items-center justify-center"><p className="text-brand-muted">Job not found.</p></div>;
 
   const cfg = STATUS_CONFIG[job.status];
@@ -123,9 +147,9 @@ export function AdminJobDetailPage() {
             <p className="text-slate-400 text-sm mt-1">{job.requestTitle}</p>
           </div>
           {!job.readyForInvoicing && job.status === 'COMPLETED' && (
-            <button onClick={handleMarkReady}
+            <button onClick={handleMarkReady} disabled={markingReady}
               className="flex items-center gap-2 bg-lime text-brand-dark font-semibold px-4 py-2 rounded-lg hover:bg-lime-400 transition">
-              <FileText size={16} /> Mark Ready for Invoicing
+              <FileText size={16} /> {markingReady ? 'Updating…' : 'Mark Ready for Invoicing'}
             </button>
           )}
           {job.readyForInvoicing && (
@@ -145,7 +169,9 @@ export function AdminJobDetailPage() {
             <div className="bg-slate-800 border border-slate-700 rounded-xl p-5">
               <h2 className="text-white font-semibold mb-4">Progress</h2>
               <div className="flex items-center gap-4 mb-3">
+                <label htmlFor="job-progress" className="sr-only">Job completion progress</label>
                 <input type="range" min="0" max="100" step="5" value={progress}
+                  id="job-progress"
                   onChange={(e) => setProgress(Number(e.target.value))}
                   className="flex-1 accent-lime-400" />
                 <span className="text-lime-400 font-mono font-bold text-lg w-14 text-right">{progress}%</span>
@@ -170,7 +196,9 @@ export function AdminJobDetailPage() {
             {/* Admin Notes */}
             <div className="bg-slate-800 border border-slate-700 rounded-xl p-5">
               <h2 className="text-white font-semibold mb-3">Admin Notes</h2>
+              <label htmlFor="job-admin-notes" className="sr-only">Admin notes</label>
               <textarea rows={4} value={adminNotes} onChange={(e) => setAdminNotes(e.target.value)}
+                id="job-admin-notes"
                 placeholder="Internal notes, update log, blockers…"
                 className="w-full bg-slate-900 border border-slate-600 rounded-lg p-3 text-slate-300 placeholder-slate-600 focus:outline-none focus:border-lime-500 transition resize-none text-sm" />
               <button onClick={handleSaveNotes} disabled={savingNotes}
@@ -206,6 +234,7 @@ export function AdminJobDetailPage() {
                   const isActive = job.status === s;
                   return (
                     <button key={s} onClick={() => handleStatusChange(s)} disabled={isActive || updatingStatus}
+                      aria-pressed={isActive}
                       className={`w-full text-left px-3 py-2 rounded-lg text-sm transition flex items-center gap-2 ${
                         isActive ? `${c.bg} ${c.color} font-semibold cursor-default` : 'bg-slate-700/50 text-slate-400 hover:bg-slate-700 hover:text-white disabled:opacity-40'
                       }`}>

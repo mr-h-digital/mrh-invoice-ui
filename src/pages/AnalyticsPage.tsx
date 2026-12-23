@@ -5,6 +5,10 @@ import { serviceRequestService } from '../services/serviceRequestService';
 import { quoteService } from '../services/quoteService';
 import { jobService } from '../services/jobService';
 import api from '../services/api';
+import type { ServiceRequest } from '../types/request';
+import type { Quote } from '../types/quote';
+import type { Job } from '../types/job';
+import { fetchAllPages } from '../utils/fetchAllPages';
 
 interface Counts { total: number; byStatus: Record<string, number> }
 
@@ -56,48 +60,54 @@ export function AnalyticsPage() {
   const [requestCounts, setRequestCounts] = useState<Counts>({ total: 0, byStatus: {} });
   const [quoteCounts, setQuoteCounts] = useState<Counts>({ total: 0, byStatus: {} });
   const [jobCounts, setJobCounts] = useState<Counts>({ total: 0, byStatus: {} });
-  const [revenue, setRevenue] = useState({ total: 0, paid: 0, outstanding: 0 });
+  const [quoteValue, setQuoteValue] = useState({ total: 0, accepted: 0, pending: 0 });
+  const [invoiceValue, setInvoiceValue] = useState({ total: 0, paid: 0, outstanding: 0 });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => { loadAll(); }, []);
 
   async function loadAll() {
     try {
       setLoading(true);
-      const [reqRes, quoteRes, jobRes] = await Promise.all([
-        serviceRequestService.getAll(0, 200),
-        quoteService.getAll(0, 200),
-        jobService.getAll(0, 200),
+      setError('');
+      const [requests, quotes, jobs, statsRes] = await Promise.all([
+        fetchAllPages<ServiceRequest>((page, size) => serviceRequestService.getAll(page, size)),
+        fetchAllPages<Quote>((page, size) => quoteService.getAll(page, size)),
+        fetchAllPages<Job>((page, size) => jobService.getAll(page, size)),
+        api.get<{ totalInvoiced: number; totalPaid: number; totalOutstanding: number }>('/dashboard/stats'),
       ]);
-
-      const requests = reqRes.data?.content ?? reqRes.data ?? [];
-      const quotes   = quoteRes.data?.content ?? quoteRes.data ?? [];
-      const jobs     = jobRes.data?.content ?? jobRes.data ?? [];
 
       // Request status counts
       const reqByStatus: Record<string, number> = {};
-      requests.forEach((r: any) => { reqByStatus[r.status] = (reqByStatus[r.status] ?? 0) + 1; });
+      requests.forEach((request) => { reqByStatus[request.status] = (reqByStatus[request.status] ?? 0) + 1; });
       setRequestCounts({ total: requests.length, byStatus: reqByStatus });
 
       // Quote status counts + revenue
       const qByStatus: Record<string, number> = {};
-      let total = 0, paid = 0, outstanding = 0;
-      quotes.forEach((q: any) => {
-        qByStatus[q.status] = (qByStatus[q.status] ?? 0) + 1;
-        total += q.total ?? 0;
-        if (q.status === 'ACCEPTED') paid += q.total ?? 0;
-        if (q.status === 'SENT') outstanding += q.total ?? 0;
+      let total = 0, accepted = 0, pending = 0;
+      quotes.forEach((quote) => {
+        qByStatus[quote.status] = (qByStatus[quote.status] ?? 0) + 1;
+        total += quote.total ?? 0;
+        if (quote.status === 'ACCEPTED') accepted += quote.total ?? 0;
+        if (quote.status === 'SENT') pending += quote.total ?? 0;
       });
       setQuoteCounts({ total: quotes.length, byStatus: qByStatus });
-      setRevenue({ total, paid, outstanding });
+      setQuoteValue({ total, accepted, pending });
+
+      setInvoiceValue({
+        total: statsRes.data.totalInvoiced,
+        paid: statsRes.data.totalPaid,
+        outstanding: statsRes.data.totalOutstanding,
+      });
 
       // Job status counts
       const jByStatus: Record<string, number> = {};
-      jobs.forEach((j: any) => { jByStatus[j.status] = (jByStatus[j.status] ?? 0) + 1; });
+      jobs.forEach((job) => { jByStatus[job.status] = (jByStatus[job.status] ?? 0) + 1; });
       setJobCounts({ total: jobs.length, byStatus: jByStatus });
 
     } catch {
-      // silently degrade
+      setError('Analytics could not be loaded. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
@@ -114,6 +124,13 @@ export function AnalyticsPage() {
 
       <div className="flex-1 overflow-auto p-6">
         <div className="max-w-6xl mx-auto space-y-8">
+          {error && (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-900/20 p-4 text-sm text-red-200">
+              <span>{error}</span>
+              <button onClick={loadAll} disabled={loading} className="font-semibold underline underline-offset-4 disabled:opacity-50">Retry</button>
+            </div>
+          )}
+          {loading && <p role="status" className="text-sm text-slate-400">Loading analytics…</p>}
 
           {/* KPIs */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -124,10 +141,13 @@ export function AnalyticsPage() {
           </div>
 
           {/* Revenue */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <KpiCard label="Quote Pipeline"    value={fmt(revenue.total)}       sub="Total quote value" icon={TrendingUp} color="#AADB1E" delay={0.1} />
-            <KpiCard label="Accepted Value"    value={fmt(revenue.paid)}        sub="Accepted quotes"   icon={CheckCircle} color="#22C55E" delay={0.15} />
-            <KpiCard label="Pending Decision"  value={fmt(revenue.outstanding)} sub="Sent quotes awaiting response" icon={Clock} color="#60A5FA" delay={0.2} />
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <KpiCard label="Quote Pipeline" value={fmt(quoteValue.total)} sub="Total quoted value" icon={TrendingUp} color="#AADB1E" delay={0.1} />
+            <KpiCard label="Accepted Quotes" value={fmt(quoteValue.accepted)} sub="Accepted value—not payment received" icon={CheckCircle} color="#22C55E" delay={0.15} />
+            <KpiCard label="Awaiting Decision" value={fmt(quoteValue.pending)} sub="Sent quotes awaiting response" icon={Clock} color="#60A5FA" delay={0.2} />
+            <KpiCard label="All Invoice Value" value={fmt(invoiceValue.total)} sub="Includes draft invoices" icon={FileText} color="#AADB1E" delay={0.25} />
+            <KpiCard label="Paid" value={fmt(invoiceValue.paid)} sub="Invoices marked paid" icon={CheckCircle} color="#22C55E" delay={0.3} />
+            <KpiCard label="Outstanding" value={fmt(invoiceValue.outstanding)} sub="Sent and overdue invoices" icon={Clock} color="#F59E0B" delay={0.35} />
           </div>
 
           {/* Status breakdowns */}

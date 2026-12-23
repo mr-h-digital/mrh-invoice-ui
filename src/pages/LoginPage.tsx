@@ -137,22 +137,25 @@ export function LoginPage({ isAdmin = false }: { isAdmin?: boolean }) {
             >
               {/* Email */}
               <div>
-                <label style={{ display: 'block', fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, textTransform: 'uppercase', color: '#5A6478', marginBottom: 8 }}>
+                <label htmlFor="login-email" style={{ display: 'block', fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, textTransform: 'uppercase', color: '#94A3B8', marginBottom: 8 }}>
                   Email
                 </label>
                 <input
                   ref={emailRef}
+                  id="login-email"
                   type="email"
                   value={email}
                   onChange={(e) => { setEmail(e.target.value); setError(''); }}
                   placeholder="your@email.com"
                   autoComplete="username"
                   required
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? 'login-error' : undefined}
                   style={{
                     width: '100%', background: '#0F1013', border: `1px solid ${error ? '#EF4444' : '#2E333D'}`,
                     borderRadius: 8, padding: '12px 14px', fontSize: 14,
                     fontFamily: "'DM Sans', sans-serif", color: '#E8EDF5',
-                    outline: 'none', boxSizing: 'border-box', transition: 'border-color 0.2s',
+                    boxSizing: 'border-box', transition: 'border-color 0.2s',
                   }}
                   onFocus={(e) => { if (!error) e.currentTarget.style.borderColor = '#AADB1E'; }}
                   onBlur={(e) => { if (!error) e.currentTarget.style.borderColor = '#2E333D'; }}
@@ -161,22 +164,25 @@ export function LoginPage({ isAdmin = false }: { isAdmin?: boolean }) {
 
               {/* Password */}
               <div>
-                <label style={{ display: 'block', fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, textTransform: 'uppercase', color: '#5A6478', marginBottom: 8 }}>
+                <label htmlFor="login-password" style={{ display: 'block', fontFamily: "'Space Mono', monospace", fontSize: 10, letterSpacing: 2, textTransform: 'uppercase', color: '#94A3B8', marginBottom: 8 }}>
                   Password
                 </label>
                 <div style={{ position: 'relative' }}>
                   <input
+                    id="login-password"
                     type={showPw ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => { setPassword(e.target.value); setError(''); }}
                     placeholder="••••••••"
                     autoComplete="current-password"
                     required
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? 'login-error' : undefined}
                     style={{
                       width: '100%', background: '#0F1013', border: `1px solid ${error ? '#EF4444' : '#2E333D'}`,
                       borderRadius: 8, padding: '12px 44px 12px 14px', fontSize: 14,
                       fontFamily: "'DM Sans', sans-serif", color: '#E8EDF5',
-                      outline: 'none', boxSizing: 'border-box', transition: 'border-color 0.2s',
+                      boxSizing: 'border-box', transition: 'border-color 0.2s',
                     }}
                     onFocus={(e) => { if (!error) e.currentTarget.style.borderColor = '#AADB1E'; }}
                     onBlur={(e) => { if (!error) e.currentTarget.style.borderColor = '#2E333D'; }}
@@ -184,6 +190,8 @@ export function LoginPage({ isAdmin = false }: { isAdmin?: boolean }) {
                   <button
                     type="button"
                     onClick={() => setShowPw((v) => !v)}
+                    aria-label={showPw ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPw}
                     style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#5A6478', padding: 2, display: 'flex', alignItems: 'center' }}
                   >
                     {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -195,6 +203,8 @@ export function LoginPage({ isAdmin = false }: { isAdmin?: boolean }) {
               <AnimatePresence>
                 {error && (
                   <motion.div
+                    id="login-error"
+                    role="alert"
                     initial={{ opacity: 0, y: -6, height: 0 }}
                     animate={{ opacity: 1, y: 0, height: 'auto' }}
                     exit={{ opacity: 0, y: -4, height: 0 }}
@@ -285,23 +295,25 @@ export function LoginPage({ isAdmin = false }: { isAdmin?: boolean }) {
                 style={{ fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: '#5A6478', textAlign: 'center', margin: '16px 0 0' }}
               >
                 New to our platform?{' '}
-                <span
+                <button
+                  type="button"
                   onClick={() => navigate('/signup')}
-                  style={{ color: '#AADB1E', textDecoration: 'none', fontWeight: 600, cursor: 'pointer', transition: 'color 0.2s' }}
+                  style={{ color: '#AADB1E', textDecoration: 'none', fontWeight: 600, cursor: 'pointer', transition: 'color 0.2s', padding: 0, border: 0, background: 'none', font: 'inherit' }}
                   onMouseEnter={(e) => { e.currentTarget.style.color = '#C9FF00'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.color = '#AADB1E'; }}
                 >
                   Create an account
-                </span>
+                </button>
                 <span style={{ margin: '0 8px', opacity: 0.3 }}>·</span>
-                <span
+                <button
+                  type="button"
                   onClick={() => navigate('/')}
-                  style={{ color: '#5A6478', textDecoration: 'none', cursor: 'pointer', transition: 'color 0.2s' }}
+                  style={{ color: '#94A3B8', textDecoration: 'none', cursor: 'pointer', transition: 'color 0.2s', padding: 0, border: 0, background: 'none', font: 'inherit' }}
                   onMouseEnter={(e) => { e.currentTarget.style.color = '#AADB1E'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.color = '#5A6478'; }}
                 >
                   ← Back
-                </span>
+                </button>
               </motion.div>
             )}
           </div>

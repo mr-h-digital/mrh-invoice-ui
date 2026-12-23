@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { isAxiosError } from 'axios';
 import { motion } from 'framer-motion';
 import { Mail, Lock, User, Building2, Phone, MapPin, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
@@ -81,8 +82,13 @@ export function SignUpPage() {
 
       toast.success('Welcome! Account created successfully.');
       navigate('/client-portal');
-    } catch (err: any) {
-      const msg = err.response?.data?.message || err.response?.data || 'Failed to create account';
+    } catch (err: unknown) {
+      const data = isAxiosError<{ message?: string } | string>(err) ? err.response?.data : undefined;
+      const msg = typeof data === 'string'
+        ? data
+        : data && 'message' in data && typeof data.message === 'string'
+          ? data.message
+          : 'Failed to create account';
       setError(msg);
       toast.error(msg);
     } finally {
@@ -92,7 +98,7 @@ export function SignUpPage() {
 
   const S = {
     label: { fontFamily: "'DM Sans', sans-serif", fontSize: 12, fontWeight: 600, color: '#8A9BB0', marginBottom: 6, display: 'block', letterSpacing: 0.3 } as React.CSSProperties,
-    input: { width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid #2E333D', borderRadius: 8, padding: '10px 12px 10px 38px', color: '#E8EDF5', fontFamily: "'DM Sans', sans-serif", fontSize: 14, outline: 'none', boxSizing: 'border-box' } as React.CSSProperties,
+    input: { width: '100%', background: 'rgba(255,255,255,0.05)', border: '1px solid #2E333D', borderRadius: 8, padding: '10px 12px 10px 38px', color: '#E8EDF5', fontFamily: "'DM Sans', sans-serif", fontSize: 14, boxSizing: 'border-box' } as React.CSSProperties,
     iconWrap: { position: 'relative' } as React.CSSProperties,
   };
 
@@ -109,7 +115,10 @@ export function SignUpPage() {
         [{ top: 28, right: 28 }, true, 0.15], [{ top: 28, right: 28 }, false, 0.15],
         [{ bottom: 28, left: 28 }, true, 0.20], [{ bottom: 28, left: 28 }, false, 0.20],
         [{ bottom: 28, right: 28 }, true, 0.25], [{ bottom: 28, right: 28 }, false, 0.25],
-      ] as [React.CSSProperties, boolean, number][]).map(([pos, isH, delay], i) => (
+      ] as [React.CSSProperties, boolean, number][]).map(([pos, isH, delay], i) => {
+        const horizontalOrigin = 'left' in pos ? 'left' : 'right';
+        const verticalOrigin = 'top' in pos ? 'top' : 'bottom';
+        return (
         <motion.div key={i}
           initial={{ opacity: 0, [isH ? 'scaleX' : 'scaleY']: 0 }}
           animate={{ opacity: 1, [isH ? 'scaleX' : 'scaleY']: 1 }}
@@ -118,10 +127,11 @@ export function SignUpPage() {
             position: 'fixed', ...pos,
             width: isH ? 40 : 2, height: isH ? 2 : 40,
             background: '#AADB1E', borderRadius: 2,
-            transformOrigin: (pos as any).left !== undefined ? (isH ? 'left' : ((pos as any).top !== undefined ? 'top' : 'bottom')) : (isH ? 'right' : ((pos as any).top !== undefined ? 'top' : 'bottom')),
+            transformOrigin: isH ? horizontalOrigin : verticalOrigin,
           }}
         />
-      ))}
+        );
+      })}
 
       {/* Card */}
       <motion.div
@@ -174,24 +184,27 @@ export function SignUpPage() {
                   { label: 'Contact Name *', value: contactName, onChange: setContactName, icon: User, placeholder: 'Your full name', type: 'text', required: true },
                   { label: 'Email Address *', value: email, onChange: setEmail, icon: Mail, placeholder: 'your@company.com', type: 'email', required: true },
                   { label: 'Phone Number', value: phone, onChange: setPhone, icon: Phone, placeholder: '+27 (0) 123 456 7890', type: 'tel', required: false },
-                ].map(({ label, value, onChange, icon: Icon, placeholder, type, required }) => (
+                ].map(({ label, value, onChange, icon: Icon, placeholder, type, required }) => {
+                  const id = `signup-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+                  return (
                   <div key={label}>
-                    <label style={S.label}>{label}</label>
+                    <label htmlFor={id} style={S.label}>{label}</label>
                     <div style={S.iconWrap}>
                       <Icon size={15} color="#5A6478" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-                      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} required={required}
+                      <input id={id} type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} required={required}
                         style={S.input}
                         onFocus={(e) => { e.target.style.borderColor = 'rgba(170,219,30,0.5)'; }}
                         onBlur={(e) => { e.target.style.borderColor = '#2E333D'; }}
                       />
                     </div>
                   </div>
-                ))}
+                  );
+                })}
                 <div>
-                  <label style={S.label}>Address</label>
+                  <label htmlFor="signup-address" style={S.label}>Address</label>
                   <div style={S.iconWrap}>
                     <MapPin size={15} color="#5A6478" style={{ position: 'absolute', left: 12, top: 12, pointerEvents: 'none' }} />
-                    <textarea value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Company address" rows={2}
+                    <textarea id="signup-address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Company address" rows={2}
                       style={{ ...S.input, resize: 'none', padding: '10px 12px 10px 38px' }}
                       onFocus={(e) => { e.target.style.borderColor = 'rgba(170,219,30,0.5)'; }}
                       onBlur={(e) => { e.target.style.borderColor = '#2E333D'; }}
@@ -209,19 +222,22 @@ export function SignUpPage() {
                 {[
                   { label: 'Password *', value: password, onChange: setPassword, placeholder: 'Min. 8 characters' },
                   { label: 'Confirm Password *', value: confirmPassword, onChange: setConfirmPassword, placeholder: 'Repeat your password' },
-                ].map(({ label, value, onChange, placeholder }) => (
+                ].map(({ label, value, onChange, placeholder }) => {
+                  const id = `signup-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+                  return (
                   <div key={label}>
-                    <label style={S.label}>{label}</label>
+                    <label htmlFor={id} style={S.label}>{label}</label>
                     <div style={S.iconWrap}>
                       <Lock size={15} color="#5A6478" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
-                      <input type="password" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} required
+                      <input id={id} type="password" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} required
                         style={S.input}
                         onFocus={(e) => { e.target.style.borderColor = 'rgba(170,219,30,0.5)'; }}
                         onBlur={(e) => { e.target.style.borderColor = '#2E333D'; }}
                       />
                     </div>
                   </div>
-                ))}
+                  );
+                })}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
                   <motion.button type="submit" disabled={loading} whileHover={{ scale: loading ? 1 : 1.02 }} whileTap={{ scale: loading ? 1 : 0.98 }}
                     style={{ width: '100%', background: '#AADB1E', border: 'none', borderRadius: 9, padding: '12px', fontFamily: "'DM Sans', sans-serif", fontWeight: 700, fontSize: 14, color: '#0F1013', cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1 }}
@@ -240,9 +256,9 @@ export function SignUpPage() {
 
           <div style={{ marginTop: 20, paddingTop: 20, borderTop: '1px solid #1E2128', textAlign: 'center', fontFamily: "'DM Sans', sans-serif", fontSize: 12, color: '#5A6478' }}>
             Already have an account?{' '}
-            <span onClick={() => navigate('/login')} style={{ color: '#AADB1E', textDecoration: 'none', fontWeight: 600, cursor: 'pointer' }}>Sign in</span>
+            <button type="button" onClick={() => navigate('/login')} style={{ color: '#AADB1E', textDecoration: 'none', fontWeight: 600, cursor: 'pointer', padding: 0, border: 0, background: 'none', font: 'inherit' }}>Sign in</button>
             <span style={{ margin: '0 8px', opacity: 0.3 }}>·</span>
-            <span onClick={() => navigate('/')} style={{ color: '#5A6478', cursor: 'pointer' }}>← Back</span>
+            <button type="button" onClick={() => navigate('/')} style={{ color: '#94A3B8', cursor: 'pointer', padding: 0, border: 0, background: 'none', font: 'inherit' }}>← Back</button>
           </div>
         </div>
       </motion.div>

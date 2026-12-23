@@ -1,6 +1,7 @@
 import { v4 as uuid } from 'uuid';
 import type { Invoice } from '../types/invoice';
 import api from './api';
+import { fetchAllPages } from '../utils/fetchAllPages';
 
 // ─── Toggle ───────────────────────────────────────────────────────────────
 // Set VITE_USE_API=true in .env.local to route all calls to the Spring Boot BFF.
@@ -89,9 +90,26 @@ function toRequest(data: Omit<Invoice, 'id' | 'createdAt' | 'updatedAt'>) {
 export const invoiceService = {
   async getInvoices(): Promise<Invoice[]> {
     if (!USE_API) return lsLoad();
-    // Backend returns PageResponse — unwrap .content
-    const res = await api.get<{ content: Invoice[] }>('/invoices?size=200&sort=createdAt,desc');
-    return res.data.content;
+    return fetchAllPages<Invoice>(
+      (page, size) => api.get('/invoices', { params: { page, size, sort: 'createdAt,desc' } }),
+      200,
+    );
+  },
+
+  async getClientInvoices(clientId: string): Promise<Invoice[]> {
+    if (!USE_API) return lsLoad().filter((invoice) => invoice.clientId === clientId);
+    const res = await api.get<Invoice[]>('/invoices/my');
+    return res.data;
+  },
+
+  async getClientInvoice(id: string, clientId: string): Promise<Invoice> {
+    if (!USE_API) {
+      const invoice = lsLoad().find((item) => item.id === id && item.clientId === clientId);
+      if (!invoice) throw new Error(`Invoice ${id} not found`);
+      return invoice;
+    }
+    const res = await api.get<Invoice>(`/invoices/my/${id}`);
+    return res.data;
   },
 
   async getInvoice(id: string): Promise<Invoice> {

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, FileText, Users, Settings, LogOut, MessageSquare, FileCheck, Briefcase, BarChart2, User } from 'lucide-react';
+import { LayoutDashboard, FileText, Users, LogOut, MessageSquare, FileCheck, Briefcase, BarChart2, User, X } from 'lucide-react';
 import { clsx } from 'clsx';
 import { toast } from 'sonner';
 import logoGreen from '../../assets/mrhdigital-logo-green.png';
@@ -52,13 +52,18 @@ export function Sidebar({ onNavClick }: SidebarProps) {
 
       <div className="relative flex flex-col flex-1 min-h-0">
         {/* Logo */}
-        <div className="px-6 py-6 border-b border-brand-border/60">
+        <div className="flex items-center justify-between px-6 py-6 border-b border-brand-border/60">
           <div className="flex items-center gap-3">
             <img src={logoGreen} alt="Mr. H Digital" className="w-9 h-9 object-contain shrink-0" />
             <div>
               <p className="font-display font-bold text-brand-white text-sm leading-tight">Mr. H Digital</p>
               <p className="text-brand-muted text-xs leading-tight">{user?.role === 'CLIENT' ? 'Client Zone' : 'Operations Hub'}</p>
             </div>
+            {onNavClick && (
+              <button onClick={onNavClick} aria-label="Close navigation" className="rounded-lg p-2 text-brand-text hover:bg-white/10 lg:hidden">
+                <X size={18} />
+              </button>
+            )}
           </div>
         </div>
 

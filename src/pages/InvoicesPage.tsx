@@ -9,6 +9,7 @@ import { EmptyState } from '../components/shared/EmptyState';
 import { ConfirmDialog } from '../components/shared/ConfirmDialog';
 import { TopBar } from '../components/layout/TopBar';
 import { PageBackground } from '../components/layout/PageBackground';
+import { PaginationControls } from '../components/shared/PaginationControls';
 import type { InvoiceStatus } from '../types/invoice';
 import invoicesBg from '../assets/invoices-bg.jpg';
 
@@ -20,11 +21,14 @@ const TABS: { label: string; value: InvoiceStatus | 'all' }[] = [
   { label: 'Overdue', value: 'OVERDUE' },
 ];
 
+const PAGE_SIZE = 12;
+
 export function InvoicesPage() {
   const navigate = useNavigate();
-  const { invoices, loading, deleteInvoice, duplicateInvoice } = useInvoices();
+  const { invoices, loading, error, deleteInvoice, duplicateInvoice, refetch } = useInvoices();
   const [filter, setFilter] = useState<InvoiceStatus | 'all'>('all');
   const [search, setSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -36,6 +40,9 @@ export function InvoicesPage() {
       inv.clientSnapshot.companyName.toLowerCase().includes(search.toLowerCase())
     )
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const pageCount = Math.ceil(filtered.length / PAGE_SIZE);
+  const pageIndex = Math.min(currentPage, Math.max(pageCount - 1, 0));
+  const visibleInvoices = filtered.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE);
 
   async function handleDuplicate(id: string) {
     try {
@@ -82,7 +89,8 @@ export function InvoicesPage() {
             {TABS.map((tab) => (
               <button
                 key={tab.value}
-                onClick={() => setFilter(tab.value)}
+                onClick={() => { setFilter(tab.value); setCurrentPage(0); }}
+                aria-pressed={filter === tab.value}
                 className={`px-3 py-2 rounded-md text-sm transition-colors whitespace-nowrap ${
                   filter === tab.value
                     ? 'bg-lime text-brand-dark font-medium'
@@ -95,9 +103,11 @@ export function InvoicesPage() {
           </div>
           <div className="relative flex-1 sm:max-w-xs">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted" />
+            <label htmlFor="invoice-search" className="sr-only">Search invoices</label>
             <input
+              id="invoice-search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => { setSearch(e.target.value); setCurrentPage(0); }}
               placeholder="Search invoices…"
               className="input-field pl-9 text-sm"
             />
@@ -114,6 +124,13 @@ export function InvoicesPage() {
               </div>
             ))}
           </div>
+        ) : error ? (
+          <div className="rounded-xl border border-red-800 bg-red-950/30 p-6 text-center" role="alert">
+            <p className="text-red-200">Invoices could not be loaded.</p>
+            <button type="button" onClick={() => void refetch()} className="mt-3 rounded-lg border border-red-700 px-4 py-2 text-sm text-red-100 hover:bg-red-900/40">
+              Retry
+            </button>
+          </div>
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={<FileText size={28} />}
@@ -128,13 +145,22 @@ export function InvoicesPage() {
         ) : (
           <AnimatePresence mode="popLayout">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {filtered.map((invoice, i) => (
+              {visibleInvoices.map((invoice, i) => (
                 <motion.div key={invoice.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ delay: i * 0.04, duration: 0.3 }}>
                   <InvoiceCard invoice={invoice} onDuplicate={handleDuplicate} onDelete={setDeleteTarget} />
                 </motion.div>
               ))}
             </div>
           </AnimatePresence>
+        )}
+        {!loading && !error && filtered.length > 0 && (
+          <PaginationControls
+            currentPage={pageIndex}
+            totalPages={pageCount}
+            totalElements={filtered.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setCurrentPage}
+          />
         )}
       </div>
 

@@ -4,8 +4,9 @@ import { ArrowRight, Briefcase, CheckCircle, Clock, Plus } from 'lucide-react';
 import { jobService } from '../services/jobService';
 import type { Job, JobStatus } from '../types/job';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
+import { PaginationControls } from '../components/shared/PaginationControls';
 
+const PAGE_SIZE = 20;
 const statusColors: Record<JobStatus, { bg: string; text: string }> = {
   PENDING: { bg: 'bg-slate-900/30', text: 'text-slate-300' },
   IN_PROGRESS: { bg: 'bg-blue-900/30', text: 'text-blue-300' },
@@ -18,46 +19,94 @@ export function AdminJobsPage() {
   const navigate = useNavigate();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [statusFilter, setStatusFilter] = useState<JobStatus | 'ALL'>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [retryKey, setRetryKey] = useState(0);
 
   useEffect(() => {
-    loadJobs();
-  }, [statusFilter]);
+    const timer = window.setTimeout(() => {
+      const query = searchTerm.trim();
+      if (query !== debouncedSearch) {
+        setLoading(true);
+        setError(false);
+        setDebouncedSearch(query);
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [searchTerm, debouncedSearch]);
 
-  const loadJobs = async () => {
-    try {
-      setLoading(true);
-      const response = statusFilter === 'ALL'
-        ? await jobService.getAll(0, 50)
-        : await jobService.getByStatus(statusFilter as JobStatus, 0, 50);
-      
-      const data = response.data;
-      setJobs(Array.isArray(data) ? data : (data?.content ?? []));
-    } catch (err) {
-      console.error('Failed to load jobs:', err);
-      toast.error('Failed to load jobs');
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    if (!debouncedSearch) return;
+    let active = true;
+    const status = statusFilter === 'ALL' ? undefined : statusFilter;
+    jobService.search(debouncedSearch, status, currentPage, PAGE_SIZE)
+      .then(({ data }) => {
+        if (active) {
+          setJobs(data.content ?? []);
+          setTotalElements(data.totalElements ?? 0);
+          setTotalPages(data.totalPages ?? 0);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setJobs([]);
+          setError(true);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [debouncedSearch, statusFilter, currentPage, retryKey]);
+
+  useEffect(() => {
+    if (debouncedSearch) return;
+    let active = true;
+    const load = statusFilter === 'ALL'
+      ? jobService.getAll(currentPage, PAGE_SIZE)
+      : jobService.getByStatus(statusFilter, currentPage, PAGE_SIZE);
+    load
+      .then(({ data }) => {
+        if (active) {
+          setJobs(data.content ?? []);
+          setTotalElements(data.totalElements ?? 0);
+          setTotalPages(data.totalPages ?? 0);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setJobs([]);
+          setError(true);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [statusFilter, currentPage, debouncedSearch, retryKey]);
+
+  const filteredJobs = jobs;
+  const resultCount = totalElements;
+  const resultPages = totalPages;
+  const visibleJobs = jobs;
+  const changePage = (page: number) => {
+    setLoading(true);
+    setError(false);
+    setCurrentPage(page);
   };
-
-  const filteredJobs = searchTerm
-    ? jobs.filter(
-        (j) =>
-          j.jobNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          j.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          j.requestTitle.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-    : jobs;
 
   const statuses: (JobStatus | 'ALL')[] = ['ALL', 'PENDING', 'IN_PROGRESS', 'ON_HOLD', 'COMPLETED', 'CANCELLED'];
 
   const stats = {
-    total: jobs.length,
-    active: jobs.filter(j => j.status === 'IN_PROGRESS').length,
-    completed: jobs.filter(j => j.status === 'COMPLETED').length,
-    readyForInvoicing: jobs.filter(j => j.readyForInvoicing).length,
+    total: resultCount,
+    active: visibleJobs.filter(j => j.status === 'IN_PROGRESS').length,
+    completed: visibleJobs.filter(j => j.status === 'COMPLETED').length,
+    readyForInvoicing: visibleJobs.filter(j => j.readyForInvoicing).length,
   };
 
   return (
@@ -86,9 +135,9 @@ export function AdminJobsPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             {[
               { label: 'Total Jobs', value: stats.total, icon: Briefcase },
-              { label: 'In Progress', value: stats.active, icon: Clock },
-              { label: 'Completed', value: stats.completed, icon: CheckCircle },
-              { label: 'Ready to Invoice', value: stats.readyForInvoicing, icon: CheckCircle },
+              { label: 'In Progress on this page', value: stats.active, icon: Clock },
+              { label: 'Completed on this page', value: stats.completed, icon: CheckCircle },
+              { label: 'Ready to Invoice on this page', value: stats.readyForInvoicing, icon: CheckCircle },
             ].map((stat) => (
               <motion.div
                 key={stat.label}
@@ -109,18 +158,26 @@ export function AdminJobsPage() {
 
           {/* Filters */}
           <div className="mb-6 space-y-4">
+            <label className="sr-only" htmlFor="job-search">Search jobs</label>
             <input
+              id="job-search"
               type="text"
-              placeholder="Search jobs..."
+              placeholder="Search by job number or title..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(0); setLoading(true); setError(false); }}
               className="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-lime-500 transition"
             />
             <div className="flex gap-2 flex-wrap">
               {statuses.map((status) => (
                 <button
                   key={status}
-                  onClick={() => setStatusFilter(status)}
+                  onClick={() => {
+                    setStatusFilter(status);
+                    setCurrentPage(0);
+                    setLoading(true);
+                    setError(false);
+                  }}
+                  aria-pressed={statusFilter === status}
                   className={`px-4 py-2 rounded-lg font-medium transition ${
                     statusFilter === status
                       ? 'bg-lime-500 text-slate-950'
@@ -135,14 +192,22 @@ export function AdminJobsPage() {
 
           {/* Jobs List */}
           {loading ? (
-            <div className="flex items-center justify-center py-12">
+            <div className="flex items-center justify-center py-12" role="status" aria-live="polite">
               <div className="text-slate-400">Loading jobs...</div>
+            </div>
+          ) : error ? (
+            <div className="rounded-xl border border-red-800 bg-red-950/30 p-6 text-center" role="alert">
+              <p className="text-red-200">Jobs could not be loaded.</p>
+              <button type="button" onClick={() => { setLoading(true); setError(false); setRetryKey((value) => value + 1); }} className="mt-3 rounded-lg border border-red-700 px-4 py-2 text-sm text-red-100 hover:bg-red-900/40">
+                Retry
+              </button>
             </div>
           ) : filteredJobs.length === 0 ? (
             <div className="flex items-center justify-center py-12">
               <div className="text-center">
                 <Briefcase className="w-12 h-12 text-slate-600 mx-auto mb-3" />
-                <p className="text-slate-400">No jobs found</p>
+                <p className="text-slate-300">{debouncedSearch || statusFilter !== 'ALL' ? 'No matching jobs' : 'No jobs yet'}</p>
+                <p className="mt-1 text-sm text-slate-400">{debouncedSearch || statusFilter !== 'ALL' ? 'Try a different search or status filter.' : 'Create a job from an accepted quote to get started.'}</p>
               </div>
             </div>
           ) : (
@@ -150,13 +215,15 @@ export function AdminJobsPage() {
               {filteredJobs.map((job, index) => {
                 const statusInfo = statusColors[job.status];
                 return (
-                  <motion.div
+                  <motion.button
+                    type="button"
                     key={job.id}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
                     onClick={() => navigate(`/admin/jobs/${job.id}`)}
-                    className="bg-slate-800 border border-slate-700 rounded-lg p-4 hover:border-lime-500/50 cursor-pointer transition group"
+                    aria-label={`Open job ${job.jobNumber}: ${job.title}, ${job.status.replace(/_/g, ' ')}`}
+                    className="w-full text-left bg-slate-800 border border-slate-700 rounded-lg p-4 hover:border-lime-500/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-400 transition group"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1">
@@ -189,10 +256,19 @@ export function AdminJobsPage() {
                       </div>
                       <ArrowRight className="w-5 h-5 text-slate-500 group-hover:text-lime-400 transition flex-shrink-0" />
                     </div>
-                  </motion.div>
+                  </motion.button>
                 );
               })}
             </div>
+          )}
+          {!loading && !error && resultCount > 0 && (
+            <PaginationControls
+              currentPage={currentPage}
+              totalPages={resultPages}
+              totalElements={resultCount}
+              pageSize={PAGE_SIZE}
+              onPageChange={changePage}
+            />
           )}
         </div>
       </div>

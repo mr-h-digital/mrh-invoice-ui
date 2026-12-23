@@ -26,13 +26,15 @@ export function ClientCard({ client, invoices, onEdit, onDelete }: ClientCardPro
         <div className="flex gap-1 shrink-0">
           <button
             onClick={() => onEdit(client)}
-            className="p-2.5 rounded-lg text-brand-muted hover:text-brand-text hover:bg-brand-card2 transition-colors"
+            aria-label={`Edit ${client.companyName}`}
+            className="p-2.5 rounded-lg text-brand-muted hover:text-brand-text hover:bg-brand-card2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime transition-colors"
           >
             <Pencil size={15} />
           </button>
           <button
             onClick={() => onDelete(client)}
-            className="p-1.5 rounded-lg text-brand-muted hover:text-red-400 hover:bg-brand-card2 transition-colors"
+            aria-label={`Delete ${client.companyName}`}
+            className="p-2.5 rounded-lg text-brand-muted hover:text-red-400 hover:bg-brand-card2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400 transition-colors"
           >
             <Trash2 size={15} />
           </button>

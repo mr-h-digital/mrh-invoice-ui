@@ -54,6 +54,44 @@ function ScrollHint({ container }: { container: React.RefObject<HTMLElement | nu
 export function AppShell({ children }: AppShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+
+    const menuButton = menuButtonRef.current;
+    const focusables = () => Array.from(
+      drawerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? [],
+    );
+    focusables()[0]?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setDrawerOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      menuButton?.focus();
+    };
+  }, [drawerOpen]);
 
   return (
     <div className="flex min-h-screen print:min-h-0 bg-brand-dark print:bg-transparent">
@@ -77,6 +115,11 @@ export function AppShell({ children }: AppShellProps) {
             />
             <motion.div
               key="drawer"
+              id="mobile-navigation-drawer"
+              ref={drawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Main navigation"
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
@@ -89,10 +132,7 @@ export function AppShell({ children }: AppShellProps) {
         )}
       </AnimatePresence>
 
-      <main ref={mainRef} className="flex-1 min-w-0 flex flex-col print:overflow-visible" style={{ background: 'var(--app-page-background)', position: 'relative' }}>
-        {/* Subtle Pexels tech background for all authenticated pages */}
-        <div style={{ position: 'fixed', inset: 0, zIndex: 0, backgroundImage: 'url(https://images.pexels.com/photos/1181271/pexels-photo-1181271.jpeg?auto=compress&cs=tinysrgb&w=1920)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.05, mixBlendMode: 'luminosity', pointerEvents: 'none' }} />
-        <div style={{ position: 'fixed', inset: 0, zIndex: 0, backgroundImage: 'linear-gradient(rgba(170,219,30,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(170,219,30,.025) 1px,transparent 1px)', backgroundSize: '60px 60px', pointerEvents: 'none' }} />
+      <main ref={mainRef} aria-hidden={drawerOpen} className="flex-1 min-w-0 flex flex-col print:overflow-visible" style={{ background: 'var(--app-page-background)', position: 'relative' }}>
         {/* Mobile top bar with hamburger */}
         <div
           className="relative flex items-center justify-between px-4 py-3 border-b border-brand-border/60 lg:hidden print:hidden sticky top-0 z-30"
@@ -101,7 +141,10 @@ export function AppShell({ children }: AppShellProps) {
           <div className="absolute inset-0 bg-brand-charcoal/85 pointer-events-none" />
           <div className="relative flex items-center gap-3">
             <button
+              ref={menuButtonRef}
               onClick={() => setDrawerOpen(true)}
+              aria-expanded={drawerOpen}
+              aria-controls="mobile-navigation-drawer"
               className="p-2.5 rounded-lg text-brand-text hover:bg-white/10 transition-colors"
               aria-label="Open navigation"
             >

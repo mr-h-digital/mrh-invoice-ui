@@ -3,25 +3,42 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Plus, AlertCircle, CheckCircle, FileText, Briefcase,
-  Eye, TrendingUp, RefreshCw, Sparkles,
+  Eye, TrendingUp, RefreshCw, Sparkles, XCircle,
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { serviceRequestService } from '../services/serviceRequestService';
 import { quoteService } from '../services/quoteService';
 import { jobService } from '../services/jobService';
+import { invoiceService } from '../services/invoiceService';
 import { RequestAttachmentList } from '../components/requests/RequestAttachmentList';
+import { ConfirmDialog } from '../components/shared/ConfirmDialog';
 import type { ServiceRequest } from '../types/request';
-import type { Quote } from '../types/quote';
+import type { Quote, QuoteStatus } from '../types/quote';
 import type { Job } from '../types/job';
+import type { Invoice } from '../types/invoice';
 import { toast } from 'sonner';
+import { fetchAllPages } from '../utils/fetchAllPages';
 
-const BG = 'https://images.pexels.com/photos/1181271/pexels-photo-1181271.jpeg?auto=compress&cs=tinysrgb&w=1920';
+async function fetchPortalData(clientId: string) {
+  const [reqRes, quoteRes, jobRes, invoiceRes] = await Promise.allSettled([
+    fetchAllPages<ServiceRequest>((page, size) => serviceRequestService.getByClientId(clientId, page, size)),
+    fetchAllPages<Quote>((page, size) => quoteService.getMine(page, size)),
+    fetchAllPages<Job>((page, size) => jobService.getMine(page, size)),
+    invoiceService.getClientInvoices(clientId),
+  ]);
 
-// Handles both array and paginated { content: [] } responses safely
-function safeArray<T>(data: unknown): T[] {
-  if (Array.isArray(data)) return data as T[];
-  if (data && typeof data === 'object' && Array.isArray((data as any).content)) return (data as any).content as T[];
-  return [];
+  return {
+    requests: reqRes.status === 'fulfilled' ? reqRes.value : [],
+    quotes: quoteRes.status === 'fulfilled' ? quoteRes.value : [],
+    jobs: jobRes.status === 'fulfilled' ? jobRes.value : [],
+    invoices: invoiceRes.status === 'fulfilled' ? invoiceRes.value : [],
+    errors: [
+      ...(reqRes.status === 'rejected' ? ['service requests'] : []),
+      ...(quoteRes.status === 'rejected' ? ['quotes'] : []),
+      ...(jobRes.status === 'rejected' ? ['jobs'] : []),
+      ...(invoiceRes.status === 'rejected' ? ['invoices'] : []),
+    ],
+  };
 }
 
 const reqStatusStyle: Record<string, { bg: string; text: string }> = {
@@ -50,7 +67,8 @@ const jobStatusStyle: Record<string, { bg: string; text: string; label: string }
   CANCELLED:   { bg: 'bg-red-900/30',    text: 'text-red-300',   label: 'Cancelled' },
 };
 
-type Tab = 'requests' | 'quotes' | 'jobs';
+type Tab = 'requests' | 'quotes' | 'jobs' | 'invoices';
+type ClientDecision = { quoteId: string; quoteNumber: string; status: Extract<QuoteStatus, 'ACCEPTED' | 'REJECTED'> };
 
 function EmptyState({ icon: Icon, title, desc, action, actionLabel }: {
   icon: React.ElementType; title: string; desc: string; action?: () => void; actionLabel?: string;
@@ -74,41 +92,62 @@ function EmptyState({ icon: Icon, title, desc, action, actionLabel }: {
 export function ClientPortalPage() {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
+  const clientId = user?.clientId;
 
   const [tab, setTab] = useState<Tab>('requests');
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [quotes, setQuotes]     = useState<Quote[]>([]);
   const [jobs, setJobs]         = useState<Job[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading]   = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [nowMs] = useState(() => Date.now());
+  const [loadErrors, setLoadErrors] = useState<string[]>([]);
+  const [decision, setDecision] = useState<ClientDecision | null>(null);
+  const [submittingDecision, setSubmittingDecision] = useState(false);
 
-  useEffect(() => { loadAll(); }, []);
+  useEffect(() => {
+    if (!clientId) return;
+    let active = true;
 
-  async function loadAll(silent = false) {
-    if (!user?.clientId) { toast.error('Not authenticated'); return; }
-    if (!silent) setLoading(true); else setRefreshing(true);
-    try {
-      const [reqRes, quoteRes, jobRes] = await Promise.allSettled([
-        serviceRequestService.getByClientId(user.clientId, 0, 100),
-        quoteService.getAll(0, 100),
-        jobService.getAll(0, 100),
-      ]);
+    fetchPortalData(clientId)
+      .then((data) => {
+        if (!active) return;
+        setRequests(data.requests);
+        setQuotes(data.quotes);
+        setJobs(data.jobs);
+        setInvoices(data.invoices);
+        setLoadErrors(data.errors);
+      })
+      .catch(() => {
+        if (active) {
+          setLoadErrors(['portal data']);
+          toast.error('Failed to load portal data');
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-      const reqs = reqRes.status   === 'fulfilled' ? safeArray<ServiceRequest>(reqRes.value.data)  : [];
-      const qts  = quoteRes.status === 'fulfilled' ? safeArray<Quote>(quoteRes.value.data)          : [];
-      const jbs  = jobRes.status   === 'fulfilled' ? safeArray<Job>(jobRes.value.data)              : [];
+    return () => { active = false; };
+  }, [clientId]);
 
-      setRequests(reqs);
-      // Filter quotes that belong to this client's requests
-      const myRequestIds = new Set(reqs.map((r) => r.id));
-      setQuotes(qts.filter((q) => myRequestIds.has(q.requestId)));
-      setJobs(jbs);
-    } catch {
-      toast.error('Failed to load portal data');
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
+  function refreshPortal() {
+    if (!clientId) return;
+    setRefreshing(true);
+    fetchPortalData(clientId)
+      .then((data) => {
+        setRequests(data.requests);
+        setQuotes(data.quotes);
+        setJobs(data.jobs);
+        setInvoices(data.invoices);
+        setLoadErrors(data.errors);
+      })
+      .catch(() => {
+        setLoadErrors(['portal data']);
+        toast.error('Failed to load portal data');
+      })
+      .finally(() => setRefreshing(false));
   }
 
   const kpis = [
@@ -116,13 +155,35 @@ export function ClientPortalPage() {
     { label: 'Quotes',    value: quotes.length,                                     color: '#AADB1E', sub: `${quotes.filter(q => q.status === 'SENT').length} awaiting decision` },
     { label: 'Jobs',      value: jobs.length,                                       color: '#F59E0B', sub: `${jobs.filter(j => j.status === 'IN_PROGRESS').length} in progress` },
     { label: 'Completed', value: jobs.filter(j => j.status === 'COMPLETED').length, color: '#22C55E', sub: 'finished jobs' },
+    { label: 'Invoices',  value: invoices.length,                                   color: '#60A5FA', sub: `${invoices.filter(invoice => invoice.status === 'SENT' || invoice.status === 'OVERDUE').length} awaiting payment` },
   ];
 
   const tabs: { id: Tab; label: string; icon: React.ElementType; count: number }[] = [
     { id: 'requests', label: 'Service Requests', icon: FileText,   count: requests.length },
     { id: 'quotes',   label: 'Quotes',           icon: TrendingUp, count: quotes.length },
     { id: 'jobs',     label: 'My Jobs',          icon: Briefcase,  count: jobs.length },
+    { id: 'invoices', label: 'Invoices',         icon: FileText,   count: invoices.length },
   ];
+
+  async function confirmDecision() {
+    if (!decision) return;
+    setSubmittingDecision(true);
+    try {
+      await quoteService.respond(decision.quoteId, decision.status);
+      setQuotes((current) => current.map((quote) =>
+        quote.id === decision.quoteId ? { ...quote, status: decision.status } : quote));
+      toast.success(`Quote ${decision.quoteNumber} ${decision.status === 'ACCEPTED' ? 'accepted' : 'declined'}`);
+      setDecision(null);
+    } catch {
+      toast.error('Could not update this quote. Please refresh and try again.');
+    } finally {
+      setSubmittingDecision(false);
+    }
+  }
+
+  if (!clientId) {
+    return <div className="flex-1 flex items-center justify-center text-brand-muted" role="alert">Your client account is not linked to a portal profile.</div>;
+  }
 
   if (loading) {
     return (
@@ -137,9 +198,6 @@ export function ClientPortalPage() {
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden" style={{ background: 'var(--app-page-background)', position: 'relative' }}>
-      {/* Pexels background */}
-      <div style={{ position: 'fixed', inset: 0, zIndex: 0, backgroundImage: `url(${BG})`, backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.07, mixBlendMode: 'luminosity', pointerEvents: 'none' }} />
-      <div style={{ position: 'fixed', inset: 0, zIndex: 0, backgroundImage: 'linear-gradient(rgba(170,219,30,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(170,219,30,.03) 1px,transparent 1px)', backgroundSize: '60px 60px', pointerEvents: 'none' }} />
       {/* Header */}
       <div style={{ position: 'relative', zIndex: 1, borderBottom: '1px solid rgba(170,219,30,.08)', background: 'linear-gradient(180deg,rgba(170,219,30,.05) 0%,transparent 100%)' }} className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -152,7 +210,7 @@ export function ClientPortalPage() {
             <p className="text-slate-400 text-sm mt-0.5">{user?.email}</p>
           </div>
           <div className="flex gap-3">
-            <button onClick={() => loadAll(true)} disabled={refreshing}
+            <button onClick={refreshPortal} disabled={refreshing}
               className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-slate-300 px-4 py-2 rounded-lg transition text-sm disabled:opacity-50">
               <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} /> Refresh
             </button>
@@ -166,9 +224,15 @@ export function ClientPortalPage() {
 
       <div className="flex-1 overflow-auto" style={{ position: 'relative', zIndex: 1 }}>
         <div className="max-w-6xl mx-auto p-6 space-y-6">
+          {loadErrors.length > 0 && (
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-900/20 p-4 text-sm text-amber-200">
+              <span>Some portal data could not be loaded: {loadErrors.join(', ')}. Other sections may still be available.</span>
+              <button onClick={refreshPortal} disabled={refreshing} className="font-semibold underline underline-offset-4 disabled:opacity-50">Retry</button>
+            </div>
+          )}
 
           {/* KPI Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
             {kpis.map(({ label, value, color, sub }, i) => (
               <motion.div key={label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
                 style={{ background: 'var(--app-surface-raised)', border: `1px solid ${color}20`, borderRadius: 14, padding: '18px 20px', backdropFilter: 'blur(12px)', boxShadow: '0 8px 32px rgba(0,0,0,.12)' }}>
@@ -180,9 +244,9 @@ export function ClientPortalPage() {
           </div>
 
           {/* Tabs */}
-          <div style={{ display: 'flex', gap: 4, background: 'var(--app-surface-glass)', border: '1px solid var(--app-border)', borderRadius: 12, padding: 4, backdropFilter: 'blur(8px)' }}>
+          <div role="group" aria-label="Portal sections" className="flex flex-wrap gap-1" style={{ background: 'var(--app-surface-glass)', border: '1px solid var(--app-border)', borderRadius: 12, padding: 4, backdropFilter: 'blur(8px)' }}>
             {tabs.map(({ id, label, icon: Icon, count }) => (
-              <button key={id} onClick={() => setTab(id)}
+              <button key={id} onClick={() => setTab(id)} aria-pressed={tab === id} aria-label={`${label}, ${count}`}
                 style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '10px 14px', borderRadius: 9, border: 'none', cursor: 'pointer', fontFamily: "'DM Sans',sans-serif", fontSize: 13, fontWeight: tab === id ? 700 : 400,
                   background: tab === id ? '#AADB1E' : 'transparent', color: tab === id ? '#0D0F12' : 'var(--app-text-secondary)', transition: 'all .2s' }}>
                 <Icon size={14} />
@@ -239,8 +303,10 @@ export function ClientPortalPage() {
                 {quotes.length === 0 ? (
                   <EmptyState icon={TrendingUp} title="No quotes yet" desc="Once we review your request, you'll receive a quote here." />
                 ) : quotes.map((quote, i) => {
-                  const s = quoteStatusStyle[quote.status] ?? quoteStatusStyle.SENT;
-                  const isExpiring = quote.status === 'SENT' && new Date(quote.expiryDate) < new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+                  const expired = quote.status === 'SENT' && new Date(`${quote.expiryDate}T23:59:59`).getTime() < nowMs;
+                  const visibleStatus = expired ? 'EXPIRED' : quote.status;
+                  const s = quoteStatusStyle[visibleStatus] ?? quoteStatusStyle.SENT;
+                  const isExpiring = quote.status === 'SENT' && !expired && new Date(quote.expiryDate).getTime() < nowMs + 3 * 24 * 60 * 60 * 1000;
                   return (
                     <motion.div key={quote.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
                       className="bg-slate-800 border border-slate-700 rounded-xl p-5">
@@ -268,6 +334,35 @@ export function ClientPortalPage() {
                         <div className="pt-4 border-t border-slate-700">
                           <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Terms</p>
                           <p className="text-slate-400 text-sm">{quote.terms}</p>
+                        </div>
+                      )}
+                      {quote.lineItems?.length > 0 && (
+                        <div className="pt-4 border-t border-slate-700">
+                          <p className="text-xs text-slate-400 uppercase tracking-wider mb-2">Quote breakdown</p>
+                          <div className="space-y-2">
+                            {quote.lineItems.map((item) => (
+                              <div key={item.id} className="flex justify-between gap-4 text-sm">
+                                <span className="text-slate-300">{item.description} <span className="text-slate-500">× {item.quantity}</span></span>
+                                <span className="shrink-0 font-mono text-slate-300">R {item.amount.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {quote.status === 'SENT' && !expired && (
+                        <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-slate-700">
+                          <button onClick={() => setDecision({ quoteId: quote.id, quoteNumber: quote.quoteNumber, status: 'ACCEPTED' })}
+                            className="inline-flex items-center gap-2 rounded-lg bg-lime px-4 py-2 text-sm font-semibold text-brand-dark hover:bg-lime-400">
+                            <CheckCircle size={15} /> Accept quote
+                          </button>
+                          <button onClick={() => setDecision({ quoteId: quote.id, quoteNumber: quote.quoteNumber, status: 'REJECTED' })}
+                            className="inline-flex items-center gap-2 rounded-lg border border-red-500/40 px-4 py-2 text-sm font-semibold text-red-300 hover:bg-red-900/20">
+                            <XCircle size={15} /> Decline
+                          </button>
+                          <a href={`mailto:info@mrhdigital.co.za?subject=${encodeURIComponent(`Question about quote ${quote.quoteNumber}`)}&body=${encodeURIComponent(`Hello Mr. H Digital,\n\nI would like to discuss quote ${quote.quoteNumber} for ${quote.requestTitle}.\n\n`)}`}
+                            className="text-sm text-sky-300 underline underline-offset-4 hover:text-sky-200">
+                            Discuss changes by email
+                          </a>
                         </div>
                       )}
                     </motion.div>
@@ -305,7 +400,7 @@ export function ClientPortalPage() {
                           <p className="text-lime-400 font-bold text-2xl font-mono">{job.percentageComplete}%</p>
                         </div>
                       </div>
-                      <div className="w-full bg-slate-700 rounded-full h-2.5 mb-3">
+                      <div className="w-full bg-slate-700 rounded-full h-2.5 mb-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={job.percentageComplete} aria-label={`Progress for ${job.title}`}>
                         <motion.div initial={{ width: 0 }} animate={{ width: `${job.percentageComplete}%` }} transition={{ duration: 0.8, ease: 'easeOut' }}
                           className="h-2.5 rounded-full bg-lime-500" />
                       </div>
@@ -320,9 +415,54 @@ export function ClientPortalPage() {
               </div>
             )}
 
+            {/* INVOICES */}
+            {tab === 'invoices' && (
+              <div className="space-y-3">
+                {invoices.length === 0 ? (
+                  <EmptyState icon={FileText} title="No invoices yet" desc="Invoices for your work will appear here." />
+                ) : invoices.map((invoice) => {
+                  const status = {
+                    DRAFT: 'text-slate-300 bg-slate-700',
+                    SENT: 'text-blue-200 bg-blue-900/40',
+                    PAID: 'text-lime-200 bg-lime-900/40',
+                    OVERDUE: 'text-red-200 bg-red-900/40',
+                  }[invoice.status];
+                  return (
+                    <div key={invoice.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-700 bg-slate-800 p-5">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-mono font-semibold text-lime-300">{invoice.invoiceNumber}</h3>
+                          <span className={`rounded px-2 py-0.5 text-xs ${status}`}>{invoice.status}</span>
+                        </div>
+                        <p className="mt-1 text-sm text-slate-400">Issued {new Date(invoice.issueDate).toLocaleDateString('en-ZA')} · Due {new Date(invoice.dueDate).toLocaleDateString('en-ZA')}</p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <p className="font-mono text-lg font-semibold text-white">R {invoice.total.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</p>
+                        <button onClick={() => navigate(`/client-invoices/${invoice.id}`)} className="rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-200 hover:border-lime-500 hover:text-lime-300">
+                          View / Print
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
           </motion.div>
         </div>
       </div>
+      <ConfirmDialog
+        open={decision !== null}
+        onClose={() => !submittingDecision && setDecision(null)}
+        onConfirm={confirmDecision}
+        title={decision?.status === 'ACCEPTED' ? 'Accept this quote?' : 'Decline this quote?'}
+        description={decision?.status === 'ACCEPTED'
+          ? `Accept quote ${decision?.quoteNumber}? This confirms you want us to proceed with the quoted scope.`
+          : `Decline quote ${decision?.quoteNumber}? You can contact support to discuss changes before making a decision.`}
+        confirmLabel={decision?.status === 'ACCEPTED' ? 'Accept quote' : 'Decline quote'}
+        variant={decision?.status === 'ACCEPTED' ? 'warning' : 'danger'}
+        loading={submittingDecision}
+      />
     </div>
   );
 }

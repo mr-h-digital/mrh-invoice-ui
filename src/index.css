@@ -17,7 +17,7 @@
   --color-brand-card: #1E2128;
   --color-brand-card2: #252930;
   --color-brand-border: #2E333D;
-  --color-brand-muted: #5A6478;
+  --color-brand-muted: #94A3B8;
   --color-brand-text: #B8C4D4;
   --color-brand-white: #E8EDF5;
 
@@ -59,7 +59,7 @@
   --app-border: #2E333D;
   --app-text-primary: #B8C4D4;
   --app-text-secondary: #94A3B8;
-  --app-text-muted: #64748B;
+  --app-text-muted: #94A3B8;
   --app-badge-background: rgba(255, 255, 255, 0.06);
 }
 

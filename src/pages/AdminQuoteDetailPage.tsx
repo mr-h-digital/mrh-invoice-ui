@@ -17,32 +17,41 @@ export function AdminQuoteDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [quote, setQuote] = useState<Quote | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [quoteData, setQuoteData] = useState<Quote | null>(null);
+  const [loadedQuoteId, setLoadedQuoteId] = useState<string | null>(null);
+  const [failedQuoteId, setFailedQuoteId] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
-    if (id) load(id);
-  }, [id]);
+    if (!id) return;
+    let active = true;
+    quoteService.getById(id)
+      .then((res) => {
+        if (active) {
+          setQuoteData(res.data);
+          setLoadedQuoteId(id);
+          setFailedQuoteId(null);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setFailedQuoteId(id);
+          toast.error('Failed to load quote');
+        }
+      });
+    return () => { active = false; };
+  }, [id, retryCount]);
 
-  async function load(qId: string) {
-    try {
-      setLoading(true);
-      const res = await quoteService.getById(qId);
-      setQuote(res.data);
-    } catch {
-      toast.error('Failed to load quote');
-    } finally {
-      setLoading(false);
-    }
-  }
+  const quote = loadedQuoteId === id ? quoteData : null;
+  const loading = Boolean(id) && !quote && failedQuoteId !== id;
 
   async function handleStatus(status: QuoteStatus) {
     if (!id) return;
     setUpdating(true);
     try {
       await quoteService.updateStatus(id, status);
-      setQuote((q) => q ? { ...q, status } : q);
+      setQuoteData((q) => q ? { ...q, status } : q);
       toast.success(`Quote marked as ${STATUS_CONFIG[status].label}`);
     } catch {
       toast.error('Failed to update status');
@@ -51,7 +60,17 @@ export function AdminQuoteDetailPage() {
     }
   }
 
-  if (loading) return <div className="flex-1 flex items-center justify-center"><p className="text-brand-muted animate-pulse">Loading…</p></div>;
+  if (loading) return <div className="flex-1 flex items-center justify-center"><p className="text-brand-muted animate-pulse" role="status" aria-live="polite">Loading quote…</p></div>;
+  if (!quote && failedQuoteId === id) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center gap-3">
+        <p className="text-red-300" role="alert">Quote could not be loaded.</p>
+        <button type="button" onClick={() => { setFailedQuoteId(null); setRetryCount((count) => count + 1); }} className="rounded-lg bg-slate-700 px-4 py-2 text-white hover:bg-slate-600">
+          Retry
+        </button>
+      </div>
+    );
+  }
   if (!quote) return <div className="flex-1 flex items-center justify-center"><p className="text-brand-muted">Quote not found.</p></div>;
 
   const cfg = STATUS_CONFIG[quote.status];
@@ -111,6 +130,23 @@ export function AdminQuoteDetailPage() {
               <div className="bg-slate-800 border border-slate-700 rounded-xl p-5">
                 <h2 className="text-white font-semibold mb-3">Scope</h2>
                 <p className="text-slate-300 leading-relaxed whitespace-pre-wrap">{quote.description}</p>
+              </div>
+            )}
+
+            {quote.lineItems?.length > 0 && (
+              <div className="bg-slate-800 border border-slate-700 rounded-xl p-5">
+                <h2 className="text-white font-semibold mb-4">Quoted Items</h2>
+                <div className="space-y-3">
+                  {quote.lineItems.map((item) => (
+                    <div key={item.id} className="flex flex-wrap justify-between gap-3 border-b border-slate-700/60 pb-3 last:border-0 last:pb-0">
+                      <div>
+                        <p className="text-slate-200 text-sm">{item.description}</p>
+                        <p className="text-slate-400 text-xs mt-1">{item.quantity} × R {item.unitPrice.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</p>
+                      </div>
+                      <p className="text-slate-200 text-sm font-mono">R {item.amount.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 

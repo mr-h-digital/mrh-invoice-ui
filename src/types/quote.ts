@@ -1,5 +1,14 @@
 export type QuoteStatus = 'DRAFT' | 'SENT' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED';
 
+export interface QuoteLineItem {
+  id: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  amount: number;
+  sortOrder: number;
+}
+
 export interface Quote {
   id: string;
   quoteNumber: string;
@@ -17,6 +26,7 @@ export interface Quote {
   total: number;
   terms?: string;
   adminNotes?: string;
+  lineItems: QuoteLineItem[];
   createdAt: string;
   updatedAt: string;
 }

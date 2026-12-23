@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { ArrowLeft, Plus, Trash2, Calculator } from 'lucide-react';
 import { quoteService } from '../services/quoteService';
 import { serviceRequestService } from '../services/serviceRequestService';
@@ -27,7 +26,6 @@ export function AdminNewQuotePage() {
   const requestId = searchParams.get('requestId') ?? '';
 
   const [request, setRequest] = useState<ServiceRequest | null>(null);
-  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Form state
@@ -38,7 +36,7 @@ export function AdminNewQuotePage() {
   const [adminNotes, setAdminNotes] = useState('');
   const [discountAmount, setDiscountAmount] = useState(0);
   const [vatEnabled, setVatEnabled] = useState(true);
-  const [vatRate, setVatRate] = useState(0.15);
+  const vatRate = 0.15;
   const [lineItems, setLineItems] = useState<LineItem[]>([
     { id: 1, description: '', quantity: 1, unitPrice: 0 },
   ]);
@@ -74,6 +72,14 @@ export function AdminNewQuotePage() {
   async function handleSave() {
     if (!requestId) { toast.error('No request linked'); return; }
     if (lineItems.every((i) => !i.description)) { toast.error('Add at least one line item'); return; }
+    if (lineItems.some((i) => i.description.trim() && (i.quantity <= 0 || i.unitPrice < 0))) {
+      toast.error('Each quote item needs a positive quantity and a non-negative price');
+      return;
+    }
+    if (discountAmount < 0 || discountAmount > subtotal) {
+      toast.error('Discount must be between zero and the subtotal');
+      return;
+    }
     setSaving(true);
     try {
       const res = await quoteService.create({
@@ -87,6 +93,14 @@ export function AdminNewQuotePage() {
         vatRate,
         terms,
         adminNotes,
+        lineItems: lineItems
+          .filter((item) => item.description.trim())
+          .map(({ description: itemDescription, quantity, unitPrice }, sortOrder) => ({
+            description: itemDescription.trim(),
+            quantity,
+            unitPrice,
+            sortOrder,
+          })),
       });
       toast.success('Quote created');
       navigate(`/admin/quotes/${res.data.id}`);
@@ -117,19 +131,19 @@ export function AdminNewQuotePage() {
               <h2 className="text-white font-semibold">Quote Information</h2>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs text-slate-500 uppercase tracking-wider mb-1">Quote Date</label>
-                  <input type="date" value={quoteDate} onChange={(e) => setQuoteDate(e.target.value)}
+                  <label htmlFor="quote-date" className="block text-xs text-slate-500 uppercase tracking-wider mb-1">Quote Date</label>
+                  <input id="quote-date" type="date" value={quoteDate} onChange={(e) => setQuoteDate(e.target.value)}
                     className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-lime-500 transition" />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-500 uppercase tracking-wider mb-1">Expiry Date</label>
-                  <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)}
+                  <label htmlFor="quote-expiry-date" className="block text-xs text-slate-500 uppercase tracking-wider mb-1">Expiry Date</label>
+                  <input id="quote-expiry-date" type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)}
                     className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-lime-500 transition" />
                 </div>
               </div>
               <div>
-                <label className="block text-xs text-slate-500 uppercase tracking-wider mb-1">Description / Scope Summary</label>
-                <textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)}
+                <label htmlFor="quote-scope" className="block text-xs text-slate-500 uppercase tracking-wider mb-1">Description / Scope Summary</label>
+                <textarea id="quote-scope" rows={3} value={description} onChange={(e) => setDescription(e.target.value)}
                   placeholder="Brief description of what this quote covers…"
                   className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-lime-500 transition resize-none" />
               </div>
@@ -154,24 +168,27 @@ export function AdminNewQuotePage() {
                   <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
                     <input
                       value={item.description}
+                      aria-label={`Description for quote item ${lineItems.indexOf(item) + 1}`}
                       onChange={(e) => updateLine(item.id, 'description', e.target.value)}
                       placeholder="Item description"
                       className="col-span-6 bg-slate-900 border border-slate-600 rounded px-2 py-1.5 text-white text-sm focus:outline-none focus:border-lime-500 transition"
                     />
                     <input
                       type="number" min="1" value={item.quantity}
+                      aria-label={`Quantity for quote item ${lineItems.indexOf(item) + 1}`}
                       onChange={(e) => updateLine(item.id, 'quantity', Number(e.target.value))}
                       className="col-span-2 bg-slate-900 border border-slate-600 rounded px-2 py-1.5 text-white text-sm text-right focus:outline-none focus:border-lime-500 transition"
                     />
                     <input
                       type="number" min="0" step="0.01" value={item.unitPrice}
+                      aria-label={`Unit price for quote item ${lineItems.indexOf(item) + 1}`}
                       onChange={(e) => updateLine(item.id, 'unitPrice', Number(e.target.value))}
                       className="col-span-2 bg-slate-900 border border-slate-600 rounded px-2 py-1.5 text-white text-sm text-right focus:outline-none focus:border-lime-500 transition"
                     />
                     <div className="col-span-1 text-right text-slate-300 text-sm font-mono">
                       {(item.quantity * item.unitPrice).toLocaleString('en-ZA', { minimumFractionDigits: 2 })}
                     </div>
-                    <button onClick={() => removeLine(item.id)} className="col-span-1 flex justify-end text-slate-600 hover:text-red-400 transition">
+                    <button onClick={() => removeLine(item.id)} aria-label={`Remove quote item ${lineItems.indexOf(item) + 1}`} className="col-span-1 flex justify-end p-2 text-slate-400 hover:text-red-400 transition">
                       <Trash2 size={14} />
                     </button>
                   </div>
@@ -182,13 +199,13 @@ export function AdminNewQuotePage() {
             {/* Terms & Notes */}
             <div className="bg-slate-800 border border-slate-700 rounded-xl p-5 space-y-4">
               <div>
-                <label className="block text-xs text-slate-500 uppercase tracking-wider mb-1">Terms & Conditions</label>
-                <textarea rows={3} value={terms} onChange={(e) => setTerms(e.target.value)}
+                <label htmlFor="quote-terms" className="block text-xs text-slate-500 uppercase tracking-wider mb-1">Terms & Conditions</label>
+                <textarea id="quote-terms" rows={3} value={terms} onChange={(e) => setTerms(e.target.value)}
                   className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-lime-500 transition resize-none" />
               </div>
               <div>
-                <label className="block text-xs text-slate-500 uppercase tracking-wider mb-1">Admin Notes (internal)</label>
-                <textarea rows={2} value={adminNotes} onChange={(e) => setAdminNotes(e.target.value)}
+                <label htmlFor="quote-admin-notes" className="block text-xs text-slate-500 uppercase tracking-wider mb-1">Admin Notes (internal)</label>
+                <textarea id="quote-admin-notes" rows={2} value={adminNotes} onChange={(e) => setAdminNotes(e.target.value)}
                   placeholder="Internal notes not shown to client…"
                   className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-lime-500 transition resize-none" />
               </div>
@@ -201,15 +218,15 @@ export function AdminNewQuotePage() {
               <h2 className="text-white font-semibold flex items-center gap-2"><Calculator size={16} className="text-lime-400" /> Summary</h2>
 
               <div>
-                <label className="block text-xs text-slate-500 uppercase tracking-wider mb-1">Discount (R)</label>
-                <input type="number" min="0" step="0.01" value={discountAmount}
+                <label htmlFor="quote-discount" className="block text-xs text-slate-500 uppercase tracking-wider mb-1">Discount (R)</label>
+                <input id="quote-discount" type="number" min="0" step="0.01" value={discountAmount}
                   onChange={(e) => setDiscountAmount(Number(e.target.value))}
                   className="w-full bg-slate-900 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-lime-500 transition" />
               </div>
 
               <div className="flex items-center gap-3">
                 <label className="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" checked={vatEnabled} onChange={(e) => setVatEnabled(e.target.checked)} className="sr-only peer" />
+                  <input type="checkbox" checked={vatEnabled} onChange={(e) => setVatEnabled(e.target.checked)} className="sr-only peer" aria-label="Apply VAT" />
                   <div className="w-9 h-5 bg-slate-600 peer-checked:bg-lime-500 rounded-full transition peer-checked:after:translate-x-4 after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all" />
                 </label>
                 <span className="text-slate-300 text-sm">VAT {(vatRate * 100).toFixed(0)}%</span>

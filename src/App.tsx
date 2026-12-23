@@ -1,9 +1,7 @@
-import { useState } from 'react';
 import { HashRouter as BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Toaster } from 'sonner';
 import { AppShell } from './components/layout/AppShell';
-import { SplashScreen } from './components/SplashScreen';
 import { LoginPage } from './pages/LoginPage';
 import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordRecoveryPage';
 import { SignUpPage } from './pages/SignUpPage';
@@ -26,6 +24,7 @@ import { AdminJobDetailPage } from './pages/AdminJobDetailPage';
 import { AdminNewJobPage } from './pages/AdminNewJobPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
+import { ClientInvoiceDetailPage } from './pages/ClientInvoiceDetailPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { useAuthStore } from './store/authStore';
 import { useAppearance } from './hooks/useAppearance';
@@ -52,23 +51,13 @@ function AnimatedPage({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  const [splashDone, setSplashDone] = useState(false);
   const user = useAuthStore((s) => s.user);
   const { resolvedTheme } = useAppearance();
 
   return (
     <>
-      {/* Splash — always shown once on first load */}
-      <SplashScreen onComplete={() => setSplashDone(true)} />
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: splashDone ? 1 : 0 }}
-        transition={{ duration: 0.4, ease: 'easeOut' }}
-        style={{ visibility: splashDone ? 'visible' : 'hidden' }}
-      >
+      <AnimatePresence mode="wait">
         {/* Not authenticated → Login */}
-        <AnimatePresence mode="wait">
           {/* Treat unrecognised roles as unauthenticated */}
           {!user || (user.role !== 'ADMIN' && user.role !== 'CLIENT') ? (
             <BrowserRouter>
@@ -132,6 +121,7 @@ export default function App() {
 
                         {/* Client routes — redirect admins away */}
                         <Route path="/client-portal" element={user.role === 'CLIENT' ? <AnimatedPage><ClientPortalPage /></AnimatedPage> : <Navigate to="/dashboard" replace />} />
+                        <Route path="/client-invoices/:id" element={user.role === 'CLIENT' ? <AnimatedPage><ClientInvoiceDetailPage /></AnimatedPage> : <Navigate to="/client-portal" replace />} />
                         <Route path="/new-request" element={user.role === 'CLIENT' ? <AnimatedPage><NewServiceRequestPage /></AnimatedPage> : <Navigate to="/dashboard" replace />} />
                         <Route path="/profile" element={<AnimatedPage><ProfileSettingsPage /></AnimatedPage>} />
 
@@ -154,8 +144,7 @@ export default function App() {
               </BrowserRouter>
             </motion.div>
           )}
-        </AnimatePresence>
-      </motion.div>
+      </AnimatePresence>
     </>
   );
 }

@@ -16,12 +16,12 @@ const STATUS_LABEL: Record<string, string> = {
   DRAFT: 'DRAFT', SENT: 'SENT', PAID: 'PAID', OVERDUE: 'OVERDUE',
 };
 const STATUS_COLOR: Record<string, string> = {
-  DRAFT: '#5A6478', SENT: '#60A5FA', PAID: '#AADB1E', OVERDUE: '#EF4444',
+  DRAFT: '#94A3B8', SENT: '#60A5FA', PAID: '#AADB1E', OVERDUE: '#EF4444',
 };
 
 const C = {
   dark: '#0F1013', charcoal: '#16181D', card: '#1E2128',
-  border: '#2E333D', muted: '#5A6478', text: '#B8C4D4',
+  border: '#2E333D', muted: '#94A3B8', text: '#B8C4D4',
   white: '#E8EDF5', lime: '#AADB1E', red: '#EF4444',
 };
 

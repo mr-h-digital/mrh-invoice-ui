@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { ArrowLeft, FileText, Clock, CheckCircle, AlertCircle, Eye, Save, Plus } from 'lucide-react';
+import { ArrowLeft, FileText, CheckCircle, Save, Plus } from 'lucide-react';
 import { serviceRequestService } from '../services/serviceRequestService';
 import { quoteService } from '../services/quoteService';
 import type { ServiceRequest, RequestStatus } from '../types/request';
@@ -23,42 +22,60 @@ export function AdminRequestDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [request, setRequest] = useState<ServiceRequest | null>(null);
+  const [requestData, setRequest] = useState<ServiceRequest | null>(null);
+  const [loadedRequestId, setLoadedRequestId] = useState<string | null>(null);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failedRequestId, setFailedRequestId] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const [adminNotes, setAdminNotes] = useState('');
   const [savingNotes, setSavingNotes] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
 
   useEffect(() => {
-    if (id) load(id);
-  }, [id]);
+    if (!id) return;
+    let active = true;
+    serviceRequestService.getById(id)
+      .then(async (response) => {
+        if (!active) return;
+        const req: ServiceRequest = response.data;
+        setRequest(req);
+        setLoadedRequestId(id);
+        setFailedRequestId(null);
+        setAdminNotes(req.adminNotes ?? '');
+        setQuote(null);
+        if (req.hasQuote) {
+          try {
+            const quoteResponse = await quoteService.getByRequestId(id);
+            if (!active) return;
+            const data = Array.isArray(quoteResponse.data) ? quoteResponse.data[0] : quoteResponse.data;
+            setQuote(data ?? null);
+          } catch {
+            if (active) toast.error('Request loaded, but its linked quote could not be loaded');
+          }
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setFailedRequestId(id);
+          toast.error('Failed to load request');
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [id, retryCount]);
 
-  async function load(reqId: string) {
-    try {
-      setLoading(true);
-      const res = await serviceRequestService.getById(reqId);
-      const req: ServiceRequest = res.data;
-      setRequest(req);
-      setAdminNotes(req.adminNotes ?? '');
-      if (req.hasQuote) {
-        const qRes = await quoteService.getByRequestId(reqId);
-        // API may return array or single
-        const data = Array.isArray(qRes.data) ? qRes.data[0] : qRes.data;
-        setQuote(data ?? null);
-      }
-    } catch {
-      toast.error('Failed to load request');
-    } finally {
-      setLoading(false);
-    }
-  }
+  const request = loadedRequestId === id ? requestData : null;
+  const isLoading = loading || (Boolean(id) && loadedRequestId !== id && failedRequestId !== id);
 
   async function handleSaveNotes() {
     if (!id) return;
     setSavingNotes(true);
     try {
       await serviceRequestService.updateAdminNotes(id, adminNotes);
+      setRequest((current) => current ? { ...current, adminNotes } : current);
       toast.success('Notes saved');
     } catch {
       toast.error('Failed to save notes');
@@ -81,7 +98,7 @@ export function AdminRequestDetailPage() {
     }
   }
 
-  if (loading) {
+  if (isLoading) {
     return (
       <div className="flex-1 flex items-center justify-center">
         <p className="text-brand-muted animate-pulse">Loading request…</p>
@@ -90,6 +107,16 @@ export function AdminRequestDetailPage() {
   }
 
   if (!request) {
+    if (failedRequestId === id) {
+      return (
+        <div className="flex-1 flex flex-col items-center justify-center gap-3">
+          <p className="text-red-300" role="alert">Request could not be loaded.</p>
+          <button type="button" onClick={() => { setLoading(true); setFailedRequestId(null); setRetryCount((count) => count + 1); }} className="rounded-lg bg-slate-700 px-4 py-2 text-white hover:bg-slate-600">
+            Retry
+          </button>
+        </div>
+      );
+    }
     return (
       <div className="flex-1 flex items-center justify-center">
         <p className="text-brand-muted">Request not found.</p>
@@ -161,7 +188,9 @@ export function AdminRequestDetailPage() {
             {/* Admin Notes */}
             <div className="bg-slate-800 border border-slate-700 rounded-xl p-5">
               <h2 className="text-white font-semibold mb-3">Admin Notes</h2>
+              <label htmlFor="request-admin-notes" className="sr-only">Admin notes</label>
               <textarea
+                id="request-admin-notes"
                 rows={5}
                 value={adminNotes}
                 onChange={(e) => setAdminNotes(e.target.value)}
@@ -210,6 +239,7 @@ export function AdminRequestDetailPage() {
                       key={s}
                       onClick={() => handleStatusChange(s)}
                       disabled={isActive || updatingStatus}
+                      aria-pressed={isActive}
                       className={`w-full text-left px-3 py-2 rounded-lg text-sm transition flex items-center gap-2 ${
                         isActive
                           ? `${cfg.bg} ${cfg.color} font-semibold cursor-default`
