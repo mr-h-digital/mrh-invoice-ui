@@ -9,6 +9,7 @@ import { useAuthStore } from '../store/authStore';
 import { serviceRequestService } from '../services/serviceRequestService';
 import { quoteService } from '../services/quoteService';
 import { jobService } from '../services/jobService';
+import { RequestAttachmentList } from '../components/requests/RequestAttachmentList';
 import type { ServiceRequest } from '../types/request';
 import type { Quote } from '../types/quote';
 import type { Job } from '../types/job';
@@ -213,6 +214,7 @@ export function ClientPortalPage() {
                           </div>
                           <h3 className="text-white font-semibold mb-1">{req.title}</h3>
                           <p className="text-slate-400 text-sm line-clamp-2">{req.description}</p>
+                          <RequestAttachmentList requestId={req.id} attachments={req.attachments ?? []} />
                           <div className="flex flex-wrap gap-3 mt-3 text-xs text-slate-500">
                             <span>{req.serviceType.replace(/_/g, ' ')}</span>
                             {req.estimatedBudget && <span>Budget: R{req.estimatedBudget.toLocaleString()}</span>}

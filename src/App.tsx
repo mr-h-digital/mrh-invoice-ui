@@ -5,6 +5,7 @@ import { Toaster } from 'sonner';
 import { AppShell } from './components/layout/AppShell';
 import { SplashScreen } from './components/SplashScreen';
 import { LoginPage } from './pages/LoginPage';
+import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordRecoveryPage';
 import { SignUpPage } from './pages/SignUpPage';
 import { ClientZoneLandingPage } from './pages/ClientZoneLandingPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -81,6 +82,8 @@ export default function App() {
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/admin" element={<LoginPage isAdmin />} />
                   <Route path="/signup" element={<SignUpPage />} />
+                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                  <Route path="/reset-password" element={<ResetPasswordPage />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </motion.div>
@@ -103,6 +106,8 @@ export default function App() {
                       {/* Redirect login/signup URLs after authentication */}
                       <Route path="/login"  element={<Navigate to={user.role === 'CLIENT' ? '/client-portal' : '/dashboard'} replace />} />
                       <Route path="/signup" element={<Navigate to={user.role === 'CLIENT' ? '/client-portal' : '/dashboard'} replace />} />
+                      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                      <Route path="/reset-password" element={<ResetPasswordPage />} />
 
                       {/* Admin routes — redirect clients away */}
                       <Route path="/dashboard"          element={user.role === 'ADMIN' ? <AnimatedPage><DashboardPage /></AnimatedPage>          : <Navigate to="/client-portal" replace />} />

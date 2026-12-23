@@ -173,6 +173,12 @@ VITE_USE_API=true
 
 Start the Spring Boot BFF (`mrh-invoice-bff`) with Docker Compose, then run `npm run dev`. No other files need changing — the service layer handles the switch transparently.
 
+The client and admin sign-in pages both include password recovery. Email address is the login identifier; if it is forgotten, contact `hello@mrhdigital.co.za`. Reset requests use a generic response and send a single-use link when the address belongs to an account.
+
+For a deployed frontend, configure the BFF's `BREVO_API_KEY`, verified `BREVO_SENDER_EMAIL`, and `PASSWORD_RESET_FRONTEND_URL` in Railway. The reset URL should include the Pages subpath, for example `https://mr-h-digital.github.io/mrh-invoice-ui/`.
+
+Client service requests accept up to five PDF, DOCX, PNG, or JPEG attachments (10 MB per file, 25 MB total). The BFF enforces file and request size limits, converts PNG/JPEG uploads to resized WebP, and serves downloads only to the owning client or an admin.
+
 ## API Endpoints Used
 
 ### Dashboard — `/api/dashboard`

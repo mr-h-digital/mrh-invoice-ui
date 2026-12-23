@@ -244,6 +244,17 @@ export function LoginPage({ isAdmin = false }: { isAdmin?: boolean }) {
               </motion.button>
             </motion.form>
 
+            <div style={{ marginTop: 18, textAlign: 'center', fontFamily: "'DM Sans', sans-serif", fontSize: 13 }}>
+              <span style={{ color: '#5A6478' }}>Forgot your password? </span>
+              <button
+                type="button"
+                onClick={() => navigate('/forgot-password')}
+                style={{ padding: 0, border: 0, background: 'none', color: '#AADB1E', cursor: 'pointer', font: 'inherit', fontWeight: 600 }}
+              >
+                Reset it
+              </button>
+            </div>
+
             {/* Footer */}
             <motion.p
               initial={{ opacity: 0 }}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Send, AlertCircle, CheckCircle, DollarSign, FileText, Type } from 'lucide-react';
+import { ArrowLeft, Send, AlertCircle, CheckCircle, DollarSign, FileText, Paperclip, Type, X } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { serviceRequestService } from '../services/serviceRequestService';
 import type { ServiceType } from '../types/request';
@@ -19,6 +19,7 @@ export function NewServiceRequestPage() {
   const [description, setDescription] = useState('');
   const [clientNotes, setClientNotes] = useState('');
   const [estimatedBudget, setEstimatedBudget] = useState('');
+  const [attachments, setAttachments] = useState<File[]>([]);
 
   const serviceTypes: { value: ServiceType; label: string; description: string }[] = [
     {
@@ -68,7 +69,7 @@ export function NewServiceRequestPage() {
         description,
         clientNotes,
         estimatedBudget: estimatedBudget ? parseFloat(estimatedBudget) : undefined,
-      });
+      }, attachments);
 
       setSuccess(true);
       toast.success('Request submitted successfully!');
@@ -83,6 +84,26 @@ export function NewServiceRequestPage() {
       setLoading(false);
     }
   };
+
+  function addAttachments(event: React.ChangeEvent<HTMLInputElement>) {
+    const selected = Array.from(event.currentTarget.files ?? []);
+    event.currentTarget.value = '';
+    if (attachments.length + selected.length > 5) {
+      setError('You can attach up to 5 files.');
+      return;
+    }
+    if (selected.some((file) => file.size > 10 * 1024 * 1024)) {
+      setError('Each attachment must be 10 MB or smaller.');
+      return;
+    }
+    const totalBytes = [...attachments, ...selected].reduce((total, file) => total + file.size, 0);
+    if (totalBytes > 25 * 1024 * 1024) {
+      setError('Attachments cannot exceed 25 MB in total.');
+      return;
+    }
+    setError('');
+    setAttachments((current) => [...current, ...selected]);
+  }
 
   if (success) {
     return (
@@ -223,6 +244,45 @@ export function NewServiceRequestPage() {
                 placeholder="Any additional information, links, references, or attachments we should know about?"
                 rows={3}
               />
+            </div>
+
+            {/* Attachments */}
+            <div className="bg-slate-800 border border-slate-700 rounded-lg p-6">
+              <label htmlFor="request-attachments" className="block text-sm font-semibold text-white mb-2">
+                Project Files (Optional)
+              </label>
+              <p className="text-xs text-slate-400 mb-4">
+                Up to 5 files, 10 MB each and 25 MB total. PDF, DOCX, PNG, or JPEG. Images are resized and converted to WebP before storage.
+              </p>
+              <input
+                id="request-attachments"
+                type="file"
+                accept=".pdf,.docx,.png,.jpg,.jpeg,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/png,image/jpeg"
+                multiple
+                onChange={addAttachments}
+                disabled={loading}
+                className="block w-full text-sm text-slate-300 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-700 file:px-4 file:py-2 file:font-semibold file:text-white hover:file:bg-slate-600"
+              />
+              {attachments.length > 0 && (
+                <ul className="mt-4 space-y-2">
+                  {attachments.map((file, index) => (
+                    <li key={`${file.name}-${file.lastModified}-${index}`} className="flex items-center gap-3 rounded-lg bg-slate-900/60 px-3 py-2">
+                      <Paperclip size={14} className="text-lime-400" />
+                      <span className="min-w-0 flex-1 truncate text-sm text-slate-200">{file.name}</span>
+                      <span className="text-xs text-slate-500">{(file.size / (1024 * 1024)).toFixed(1)} MB</span>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${file.name}`}
+                        disabled={loading}
+                        onClick={() => setAttachments((current) => current.filter((_, fileIndex) => fileIndex !== index))}
+                        className="rounded p-1 text-slate-500 hover:text-red-300 disabled:opacity-50"
+                      >
+                        <X size={14} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             {/* Budget */}

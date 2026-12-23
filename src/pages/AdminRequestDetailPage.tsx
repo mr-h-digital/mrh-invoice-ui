@@ -6,6 +6,7 @@ import { serviceRequestService } from '../services/serviceRequestService';
 import { quoteService } from '../services/quoteService';
 import type { ServiceRequest, RequestStatus } from '../types/request';
 import type { Quote } from '../types/quote';
+import { RequestAttachmentList } from '../components/requests/RequestAttachmentList';
 import { toast } from 'sonner';
 
 const STATUS_CONFIG: Record<RequestStatus, { label: string; color: string; bg: string }> = {
@@ -154,6 +155,7 @@ export function AdminRequestDetailPage() {
                   <p className="text-slate-300 text-sm">{request.clientNotes}</p>
                 </div>
               )}
+              <RequestAttachmentList requestId={request.id} attachments={request.attachments ?? []} />
             </div>
 
             {/* Admin Notes */}

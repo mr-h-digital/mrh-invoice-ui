@@ -23,6 +23,11 @@ export interface RegisterRequest {
   password: string;
 }
 
+export interface PasswordResetRequest {
+  token: string;
+  newPassword: string;
+}
+
 const authApi = axios.create({ baseURL: BASE_URL });
 
 export const authService = {
@@ -31,6 +36,12 @@ export const authService = {
 
   register: (data: RegisterRequest) =>
     authApi.post<AuthResponse>('/auth/register', data).then((r) => r.data),
+
+  requestPasswordReset: (email: string) =>
+    authApi.post('/auth/forgot-password', { email }),
+
+  resetPassword: (data: PasswordResetRequest) =>
+    authApi.post('/auth/reset-password', data),
 
   me: (token: string) =>
     authApi
