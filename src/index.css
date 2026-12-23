@@ -67,6 +67,11 @@
   }
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 3px;
+}
+
 /* ── Global glassmorphism upgrade ─────────────────────────────────── */
 /* Applies to all cards inside the authenticated app shell */
 main .bg-slate-800 {
@@ -92,6 +97,21 @@ main input, main textarea, main select {
   background-color: rgba(15, 16, 19, 0.9) !important;
 }
 /* ────────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  html:focus-within {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 
 @layer components {
   .input-field {

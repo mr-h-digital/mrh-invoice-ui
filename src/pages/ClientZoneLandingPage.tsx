@@ -42,7 +42,7 @@ export function ClientZoneLandingPage() {
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: '100svh',
         background: '#0F1013',
         color: '#E8EDF5',
         fontFamily: "'DM Sans', sans-serif",
