@@ -116,10 +116,10 @@ export function ClientZoneLandingPage() {
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <a href="https://mrhdigital.co.za" style={{ fontSize: 12, color: '#5A6478', textDecoration: 'none', transition: 'color 0.2s' }}
+          <a href="https://www.mrhdigital.co.za/" style={{ fontSize: 12, color: '#5A6478', textDecoration: 'none', transition: 'color 0.2s' }}
             onMouseEnter={(e) => { (e.target as HTMLElement).style.color = '#AADB1E'; }}
             onMouseLeave={(e) => { (e.target as HTMLElement).style.color = '#5A6478'; }}>
-            ← mrhdigital.co.za
+            ← Mr. H Digital website
           </a>
           <motion.button
             whileHover={{ scale: 1.03 }}
@@ -360,7 +360,7 @@ export function ClientZoneLandingPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <span style={{ fontSize: 12, color: '#5A6478' }}>Not a client yet?</span>
           <a
-            href="https://mrhdigital.co.za/#contact"
+            href="https://www.mrhdigital.co.za/#contact"
             style={{ fontSize: 12, color: '#AADB1E', textDecoration: 'none', fontWeight: 600 }}
           >
             Get in touch →

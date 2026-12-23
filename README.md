@@ -286,5 +286,5 @@ To deploy to other platforms:
 </p>
 
 <p align="center">
-	Designed and developed by <a href="https://mrhdigital.co.za" target="_blank" rel="noopener noreferrer"><strong>Mr. H Digital</strong></a>
+	Designed and developed by <a href="https://www.mrhdigital.co.za/" target="_blank" rel="noopener noreferrer"><strong>Mr. H Digital</strong></a>
 </p>

@@ -103,7 +103,7 @@ export function InvoicePrintLayout({ invoice }: Props) {
             Lee Hildebrandt<br />
             Cape Town, South Africa<br />
             <span style={{ color: '#1D4ED8' }}>info@mrhdigital.co.za</span><br />
-            <span style={{ color: '#1D4ED8' }}>mrhdigital.co.za</span><br />
+            <span style={{ color: '#1D4ED8' }}>www.mrhdigital.co.za</span><br />
             +27 76 687 1671
           </div>
         </div>
@@ -275,7 +275,7 @@ export function InvoicePrintLayout({ invoice }: Props) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <img src={logoGreen} alt="Mr. H Digital" style={{ height: 18, width: 'auto', opacity: 0.6 }} />
             <span style={{ fontFamily: mono, fontSize: 9, color: muted }}>
-              Mr. H Digital &nbsp;·&nbsp; <span style={{ color: '#1D4ED8' }}>mrhdigital.co.za</span>
+              Mr. H Digital &nbsp;·&nbsp; <span style={{ color: '#1D4ED8' }}>www.mrhdigital.co.za</span>
             </span>
           </div>
           <span style={{ fontFamily: sans, fontSize: 10, color: muted, fontStyle: 'italic' }}>

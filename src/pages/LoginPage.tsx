@@ -255,6 +255,17 @@ export function LoginPage({ isAdmin = false }: { isAdmin?: boolean }) {
               </button>
             </div>
 
+            {isAdmin && (
+              <div style={{ marginTop: 18, textAlign: 'center', fontFamily: "'DM Sans', sans-serif", fontSize: 13 }}>
+                <a
+                  href="https://www.mrhdigital.co.za/"
+                  style={{ color: '#AADB1E', textDecoration: 'none', fontWeight: 600 }}
+                >
+                  ← Back to Mr. H Digital website
+                </a>
+              </div>
+            )}
+
             {/* Footer */}
             <motion.p
               initial={{ opacity: 0 }}

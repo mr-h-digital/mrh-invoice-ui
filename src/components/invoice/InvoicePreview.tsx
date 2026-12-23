@@ -103,7 +103,7 @@ export function InvoicePreview({ invoice, darkPrint = false }: InvoicePreviewPro
             Lee Hildebrandt<br />
             Cape Town, South Africa<br />
             <span style={{ color: C.lime }}>info@mrhdigital.co.za</span><br />
-            <span style={{ color: C.lime }}>mrhdigital.co.za</span><br />
+            <span style={{ color: C.lime }}>www.mrhdigital.co.za</span><br />
             +27 76 687 1671
           </div>
         </div>
@@ -244,7 +244,7 @@ export function InvoicePreview({ invoice, darkPrint = false }: InvoicePreviewPro
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <img src={logoGreen} alt="Mr. H Digital" style={{ height: 22, width: 'auto', opacity: 0.7, flexShrink: 0 }} />
           <div style={{ fontFamily: mono, fontSize: 10, color: C.muted, lineHeight: 1.6 }}>
-            Mr. H Digital · <span style={{ color: C.lime }}>mrhdigital.co.za</span>
+            Mr. H Digital · <span style={{ color: C.lime }}>www.mrhdigital.co.za</span>
           </div>
         </div>
         <p style={{ fontFamily: sans, fontSize: 11, fontStyle: 'italic', color: C.muted, margin: 0 }}>
