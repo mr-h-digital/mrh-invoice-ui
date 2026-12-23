@@ -50,13 +50,26 @@
   }
 }
 
+:root {
+  --app-page-background: #0D0F12;
+  --app-surface-raised: rgba(22, 24, 29, 0.88);
+  --app-surface-glass: rgba(22, 24, 29, 0.65);
+  --app-input-background: rgba(15, 16, 19, 0.9);
+  --app-input-foreground: #E8EDF5;
+  --app-border: #2E333D;
+  --app-text-primary: #B8C4D4;
+  --app-text-secondary: #94A3B8;
+  --app-text-muted: #64748B;
+  --app-badge-background: rgba(255, 255, 255, 0.06);
+}
+
 @layer base {
   *, *::before, *::after {
     box-sizing: border-box;
   }
   body {
-    background-color: #0D0F12;
-    color: #B8C4D4;
+    background-color: var(--app-page-background);
+    color: var(--app-text-primary);
     font-family: 'DM Sans', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -75,17 +88,17 @@
 /* ── Global glassmorphism upgrade ─────────────────────────────────── */
 /* Applies to all cards inside the authenticated app shell */
 main .bg-slate-800 {
-  background-color: rgba(22, 24, 29, 0.88) !important;
+  background-color: var(--app-surface-raised) !important;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 main .bg-slate-800\/50 {
-  background-color: rgba(22, 24, 29, 0.65) !important;
+  background-color: var(--app-surface-glass) !important;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 main .border-slate-700 {
-  border-color: rgba(170, 219, 30, 0.12) !important;
+  border-color: var(--app-border) !important;
 }
 /* Page headers get a subtle lime-tinted top gradient */
 main .border-b.border-slate-700 {
@@ -94,7 +107,8 @@ main .border-b.border-slate-700 {
 }
 /* Form inputs stay fully opaque */
 main input, main textarea, main select {
-  background-color: rgba(15, 16, 19, 0.9) !important;
+  background-color: var(--app-input-background) !important;
+  color: var(--app-input-foreground) !important;
 }
 /* ────────────────────────────────────────────────────────────────── */
 
@@ -116,17 +130,17 @@ main input, main textarea, main select {
 @layer components {
   .input-field {
     width: 100%;
-    background-color: #252930;
-    border: 1px solid #2E333D;
+    background-color: var(--color-brand-card2);
+    border: 1px solid var(--app-border);
     border-radius: 0.5rem;
     padding: 0.625rem 0.75rem;
     font-size: 0.875rem;
-    color: #E8EDF5;
+    color: var(--color-brand-white);
     outline: none;
     transition: border-color 0.15s;
   }
   .input-field::placeholder {
-    color: #5A6478;
+    color: var(--color-brand-muted);
   }
   .input-field:focus {
     border-color: #AADB1E;
@@ -144,10 +158,101 @@ main input, main textarea, main select {
     display: block;
     font-family: 'Space Mono', monospace;
     font-size: 0.6875rem;
-    color: #5A6478;
+    color: var(--color-brand-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     margin-bottom: 0.375rem;
+  }
+
+  .portal-theme {
+    min-height: 100svh;
+    background: var(--app-page-background);
+    color: var(--app-text-primary);
+  }
+
+  .portal-theme[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  .portal-theme[data-theme='light'] {
+    color-scheme: light;
+    --app-page-background: #F4F6F2;
+    --app-surface-raised: rgba(255, 255, 255, 0.96);
+    --app-surface-glass: rgba(255, 255, 255, 0.82);
+    --app-input-background: #FFFFFF;
+    --app-input-foreground: #1C281E;
+    --app-border: #D8E0D6;
+    --app-text-primary: #344238;
+    --app-text-secondary: #59695D;
+    --app-text-muted: #6E7C70;
+    --app-badge-background: rgba(28, 40, 30, 0.07);
+    --color-brand-charcoal: #FFFFFF;
+    --color-brand-card: #FFFFFF;
+    --color-brand-card2: #F0F3ED;
+    --color-brand-border: #D8E0D6;
+    --color-brand-muted: #647166;
+    --color-brand-text: #39483D;
+    --color-brand-white: #19251B;
+  }
+
+  .portal-theme[data-theme='light'] .bg-brand-dark {
+    background-color: var(--app-page-background) !important;
+  }
+
+  .portal-theme[data-theme='light'] .bg-brand-dark\/80 {
+    background-color: rgba(255, 255, 255, 0.88) !important;
+  }
+
+  .portal-theme[data-theme='light'] .bg-brand-dark\/65 {
+    background-color: rgba(255, 255, 255, 0.78) !important;
+  }
+
+  .portal-theme[data-theme='light'] .bg-slate-900 {
+    background-color: var(--app-input-background) !important;
+  }
+
+  .portal-theme[data-theme='light'] .bg-slate-800 {
+    background-color: var(--app-surface-raised) !important;
+  }
+
+  .portal-theme[data-theme='light'] .bg-slate-800\/50 {
+    background-color: var(--app-surface-glass) !important;
+  }
+
+  .portal-theme[data-theme='light'] .bg-slate-700,
+  .portal-theme[data-theme='light'] .bg-slate-600 {
+    background-color: #E8EEE7 !important;
+  }
+
+  .portal-theme[data-theme='light'] .text-white,
+  .portal-theme[data-theme='light'] .text-slate-100,
+  .portal-theme[data-theme='light'] .text-slate-200,
+  .portal-theme[data-theme='light'] .text-slate-300 {
+    color: var(--app-text-primary) !important;
+  }
+
+  .portal-theme[data-theme='light'] .text-slate-400,
+  .portal-theme[data-theme='light'] .text-slate-500,
+  .portal-theme[data-theme='light'] .text-slate-600 {
+    color: var(--app-text-secondary) !important;
+  }
+
+  .portal-theme[data-theme='light'] .border-slate-700,
+  .portal-theme[data-theme='light'] .border-slate-600 {
+    border-color: var(--app-border) !important;
+  }
+
+  .portal-theme[data-theme='light'] .hover\:bg-slate-700:hover,
+  .portal-theme[data-theme='light'] .hover\:bg-slate-600:hover {
+    background-color: #E8EEE7 !important;
+  }
+
+  .portal-theme[data-theme='light'] [class*='hover:bg-white/']:hover {
+    background-color: rgba(28, 40, 30, 0.05) !important;
+  }
+
+  .portal-theme[data-theme='light'] .hover\:text-white:hover {
+    color: var(--color-brand-white) !important;
   }
   .field-error {
     color: #EF4444;

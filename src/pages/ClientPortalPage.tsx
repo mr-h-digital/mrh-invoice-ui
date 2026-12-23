@@ -136,7 +136,7 @@ export function ClientPortalPage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col overflow-hidden" style={{ background: '#0D0F12', position: 'relative' }}>
+    <div className="flex-1 flex flex-col overflow-hidden" style={{ background: 'var(--app-page-background)', position: 'relative' }}>
       {/* Pexels background */}
       <div style={{ position: 'fixed', inset: 0, zIndex: 0, backgroundImage: `url(${BG})`, backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.07, mixBlendMode: 'luminosity', pointerEvents: 'none' }} />
       <div style={{ position: 'fixed', inset: 0, zIndex: 0, backgroundImage: 'linear-gradient(rgba(170,219,30,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(170,219,30,.03) 1px,transparent 1px)', backgroundSize: '60px 60px', pointerEvents: 'none' }} />
@@ -171,7 +171,7 @@ export function ClientPortalPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {kpis.map(({ label, value, color, sub }, i) => (
               <motion.div key={label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.07 }}
-                style={{ background: 'rgba(22,24,29,0.85)', border: `1px solid ${color}20`, borderRadius: 14, padding: '18px 20px', backdropFilter: 'blur(12px)', boxShadow: '0 8px 32px rgba(0,0,0,.3)' }}>
+                style={{ background: 'var(--app-surface-raised)', border: `1px solid ${color}20`, borderRadius: 14, padding: '18px 20px', backdropFilter: 'blur(12px)', boxShadow: '0 8px 32px rgba(0,0,0,.12)' }}>
                 <p className="text-slate-400 text-xs mb-1">{label}</p>
                 <p className="text-3xl font-bold mt-1" style={{ fontFamily: "'Syne',sans-serif", fontWeight: 800, color }}>{value}</p>
                 <p className="text-slate-500 text-xs mt-1">{sub}</p>
@@ -180,14 +180,14 @@ export function ClientPortalPage() {
           </div>
 
           {/* Tabs */}
-          <div style={{ display: 'flex', gap: 4, background: 'rgba(22,24,29,0.75)', border: '1px solid rgba(170,219,30,.08)', borderRadius: 12, padding: 4, backdropFilter: 'blur(8px)' }}>
+          <div style={{ display: 'flex', gap: 4, background: 'var(--app-surface-glass)', border: '1px solid var(--app-border)', borderRadius: 12, padding: 4, backdropFilter: 'blur(8px)' }}>
             {tabs.map(({ id, label, icon: Icon, count }) => (
               <button key={id} onClick={() => setTab(id)}
                 style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, padding: '10px 14px', borderRadius: 9, border: 'none', cursor: 'pointer', fontFamily: "'DM Sans',sans-serif", fontSize: 13, fontWeight: tab === id ? 700 : 400,
-                  background: tab === id ? '#AADB1E' : 'transparent', color: tab === id ? '#0D0F12' : 'rgba(232,237,245,.4)', transition: 'all .2s' }}>
+                  background: tab === id ? '#AADB1E' : 'transparent', color: tab === id ? '#0D0F12' : 'var(--app-text-secondary)', transition: 'all .2s' }}>
                 <Icon size={14} />
                 <span className="hidden sm:inline">{label}</span>
-                <span style={{ padding: '1px 6px', borderRadius: 20, fontSize: 11, background: tab === id ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.06)', color: tab === id ? '#0D0F12' : 'rgba(232,237,245,.35)' }}>{count}</span>
+                <span style={{ padding: '1px 6px', borderRadius: 20, fontSize: 11, background: tab === id ? 'rgba(0,0,0,.12)' : 'var(--app-badge-background)', color: tab === id ? '#0D0F12' : 'var(--app-text-secondary)' }}>{count}</span>
               </button>
             ))}
           </div>

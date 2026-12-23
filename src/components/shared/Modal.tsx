@@ -50,23 +50,23 @@ export function Modal({ open, onClose, title, children, size = 'md' }: ModalProp
                   'w-full border shadow-2xl rounded-t-xl sm:rounded-xl',
                   sizeClasses[size]
                 )}
-                style={{ background: '#1E2128', borderColor: '#2E333D' }}
+                style={{ background: 'var(--app-surface-raised)', borderColor: 'var(--app-border)' }}
               >
                 {title && (
                   <div
                     className="flex items-center justify-between px-6 py-4"
-                    style={{ borderBottom: '1px solid #2E333D' }}
+                    style={{ borderBottom: '1px solid var(--app-border)' }}
                   >
                     <DialogTitle
                       className="font-display font-bold text-lg"
-                      style={{ color: '#E8EDF5', fontFamily: "'Syne', sans-serif" }}
+                      style={{ color: 'var(--color-brand-white)', fontFamily: "'Syne', sans-serif" }}
                     >
                       {title}
                     </DialogTitle>
                     <button
                       onClick={onClose}
                       className="p-1 rounded-md transition-colors"
-                      style={{ color: '#5A6478' }}
+                      style={{ color: 'var(--color-brand-muted)' }}
                     >
                       <X size={18} />
                     </button>

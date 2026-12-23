@@ -89,7 +89,7 @@ export function AppShell({ children }: AppShellProps) {
         )}
       </AnimatePresence>
 
-      <main ref={mainRef} className="flex-1 min-w-0 flex flex-col print:overflow-visible" style={{ background: '#0D0F12', position: 'relative' }}>
+      <main ref={mainRef} className="flex-1 min-w-0 flex flex-col print:overflow-visible" style={{ background: 'var(--app-page-background)', position: 'relative' }}>
         {/* Subtle Pexels tech background for all authenticated pages */}
         <div style={{ position: 'fixed', inset: 0, zIndex: 0, backgroundImage: 'url(https://images.pexels.com/photos/1181271/pexels-photo-1181271.jpeg?auto=compress&cs=tinysrgb&w=1920)', backgroundSize: 'cover', backgroundPosition: 'center', opacity: 0.05, mixBlendMode: 'luminosity', pointerEvents: 'none' }} />
         <div style={{ position: 'fixed', inset: 0, zIndex: 0, backgroundImage: 'linear-gradient(rgba(170,219,30,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(170,219,30,.025) 1px,transparent 1px)', backgroundSize: '60px 60px', pointerEvents: 'none' }} />

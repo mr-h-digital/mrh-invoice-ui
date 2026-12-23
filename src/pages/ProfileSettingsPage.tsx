@@ -1,15 +1,18 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Save, Lock, User as UserIcon } from 'lucide-react';
+import { Eye, EyeOff, Save, Lock, User as UserIcon, Sun, Moon, Monitor } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { profileService } from '../services/profileService';
 import type { UserProfile } from '../services/profileService';
+import type { ThemePreference } from '../providers/appearanceContext';
+import { useAppearance } from '../hooks/useAppearance';
 import { toast } from 'sonner';
 
 export function ProfileSettingsPage() {
   const user = useAuthStore((s) => s.user);
   const updateUserEmail = useAuthStore((s) => s.updateUserEmail);
   const logout = useAuthStore((s) => s.logout);
+  const { preference, resolvedTheme, setPreference } = useAppearance();
   const navigate = useNavigate();
   const isClient = user?.role === 'CLIENT';
 
@@ -85,6 +88,18 @@ export function ProfileSettingsPage() {
     </div>
   );
 
+  const appearanceOptions = [
+    { value: 'light', label: 'Light', icon: Sun },
+    { value: 'dark', label: 'Dark', icon: Moon },
+    { value: 'system', label: 'System', icon: Monitor },
+  ] satisfies { value: ThemePreference; label: string; icon: typeof Sun }[];
+
+  function handleAppearanceChange(next: ThemePreference) {
+    if (!setPreference(next)) {
+      toast.warning('Appearance changed for this session, but could not be saved in this browser.');
+    }
+  }
+
   if (loadingProfile) {
     return <div className="flex-1 flex items-center justify-center"><p className="text-slate-400 animate-pulse">Loading profile…</p></div>;
   }
@@ -107,6 +122,39 @@ export function ProfileSettingsPage() {
 
       <div className="flex-1 overflow-auto p-6">
         <div className="max-w-2xl mx-auto space-y-6">
+
+          <section className="bg-slate-800 border border-slate-700 rounded-xl p-6 space-y-4" aria-labelledby="appearance-heading">
+            <div>
+              <h2 id="appearance-heading" className="text-white font-semibold">Appearance</h2>
+              <p className="text-slate-400 text-sm mt-1">Choose a theme for your portal. System follows your device setting.</p>
+            </div>
+            <div className="grid grid-cols-3 gap-2" role="group" aria-label="Theme preference">
+              {appearanceOptions.map(({ value, label, icon: Icon }) => {
+                const selected = preference === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => handleAppearanceChange(value)}
+                    className={`flex flex-col items-center gap-2 rounded-lg border px-3 py-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime-500 ${
+                      selected
+                        ? 'border-lime-500 bg-lime/10 text-brand-white'
+                        : 'border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-700'
+                    }`}
+                  >
+                    <Icon size={18} aria-hidden="true" />
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-slate-500 text-xs" role="status" aria-live="polite">
+              {preference === 'system'
+                ? `Following your device setting (${resolvedTheme} mode).`
+                : `Using ${resolvedTheme} mode. Preference is saved in this browser.`}
+            </p>
+          </section>
 
           {/* Current Info snapshot for clients */}
           {isClient && profile && (
