@@ -286,6 +286,14 @@ main input, main textarea, main select {
     overflow: visible !important;
   }
 
+  /* Shell wrappers use dark backgrounds that otherwise fill the rest of the page */
+  html, body, #root, main, .flex-1,
+  body > div, body > div > div,
+  .invoice-detail-page-wrapper {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+
   html, body {
     margin: 0 !important;
     padding: 0 !important;
