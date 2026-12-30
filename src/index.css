@@ -287,6 +287,12 @@ main input, main textarea, main select {
   }
 
   /* Shell wrappers use dark backgrounds that otherwise fill the rest of the page */
+  body *:not(#invoice-print-area):not(#invoice-print-area *) {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+
   html, body, #root, main, .flex-1,
   body > div, body > div > div,
   .invoice-detail-page-wrapper {
@@ -305,6 +311,7 @@ main input, main textarea, main select {
   .print\:hidden,
   nav, aside, header,
   .inv-watermark,
+  .invoice-preview,
   [data-sonner-toaster], [data-sonner-toast],
   .animate-bg-fade,
   body > div:not(#root) {
